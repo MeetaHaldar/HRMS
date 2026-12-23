@@ -7,6 +7,9 @@ export const objectId = z
 
 export const idParams = z.strictObject({ id: objectId });
 
+/** For action endpoints (approve, cancel, ...) that take no input. */
+export const emptyBody = z.strictObject({});
+
 export const boolString = z.enum(["true", "false"]).transform((v) => v === "true");
 
 export const searchString = z.string().trim().min(1).max(100);

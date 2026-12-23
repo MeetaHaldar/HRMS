@@ -33,7 +33,8 @@ const settingsSchema = baseSchema({
     deductorFatherName: { type: String, default: null },
   },
 });
-settingsSchema.index({ companyId: 1 }, { unique: true });
+// One settings document per company: make the base companyId index unique.
+settingsSchema.path("companyId").unique(true);
 
 export type SettingsDoc = InferSchemaType<typeof settingsSchema>;
 export const CompanySettings = model("CompanySettings", settingsSchema);
