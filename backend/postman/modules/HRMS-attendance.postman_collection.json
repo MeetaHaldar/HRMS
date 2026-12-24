@@ -1,0 +1,1352 @@
+{
+  "info": {
+    "name": "HRMS API · Attendance",
+    "description": "REST API of the HRMS backend. Every response uses the envelope `{ success, data, meta? }` or `{ success: false, error: { code, message, details? } }`.\n\n**Run order:** start with the *Auth* folder. Its login requests store `hrToken`, `managerToken`, `employeeToken` and `superAdminToken`. Requests that create records store their ids (for example `newEmployeeId`) for the requests after them, so *Run collection* works top to bottom.\n\n**Setup:** start the API (`npm run dev` in `backend/`), seed it (`npm run seed`), set `password` to the seed password and `baseUrl` if the API is not on `http://localhost:4000`.\n\nExamples are real responses recorded against freshly seeded data. Tokens are shortened and long arrays trimmed. Interactive docs: `{{baseUrl}}/api/docs`.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "0. Sign in",
+      "description": "Run these first; they store the role tokens.",
+      "item": [
+        {
+          "name": "Login (super admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "try { const v = json.data.accessToken; if (v !== undefined && v !== null) pm.collectionVariables.set(\"superAdminToken\", v); } catch (e) { console.warn(\"Could not set superAdminToken\", e); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"superadmin@hrms.local\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "No authentication."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "login"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"superadmin@hrms.local\",\n  \"password\": \"{{password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"accessToken\": \"eyJhbGciOiJIUzI1…\",\n    \"refreshToken\": \"eyJhbGciOiJIUzI1…\",\n    \"tokenType\": \"Bearer\",\n    \"expiresIn\": \"15m\",\n    \"user\": {\n      \"email\": \"superadmin@hrms.local\",\n      \"createdAt\": \"2026-12-24T05:05:59.483Z\",\n      \"createdBy\": null,\n      \"isActive\": true,\n      \"lastLoginAt\": \"2026-12-24T05:06:00.820Z\",\n      \"name\": \"Platform Admin\",\n      \"passwordChangedAt\": null,\n      \"role\": \"SUPER_ADMIN\",\n      \"updatedAt\": \"2026-12-24T05:06:00.826Z\",\n      \"updatedBy\": null,\n      \"id\": \"6b2ca837bc143c68cdd7623c\",\n      \"companyId\": null,\n      \"employeeId\": null,\n      \"company\": null,\n      \"employee\": null\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login (HR admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "try { const v = json.data.accessToken; if (v !== undefined && v !== null) pm.collectionVariables.set(\"hrToken\", v); } catch (e) { console.warn(\"Could not set hrToken\", e); }",
+                  "try { const v = json.data.refreshToken; if (v !== undefined && v !== null) pm.collectionVariables.set(\"hrRefreshToken\", v); } catch (e) { console.warn(\"Could not set hrRefreshToken\", e); }",
+                  "try { const v = json.data.user.companyId; if (v !== undefined && v !== null) pm.collectionVariables.set(\"companyId\", v); } catch (e) { console.warn(\"Could not set companyId\", e); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"hana@acme.local\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "No authentication."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "login"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"hana@acme.local\",\n  \"password\": \"{{password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"accessToken\": \"eyJhbGciOiJIUzI1…\",\n    \"refreshToken\": \"eyJhbGciOiJIUzI1…\",\n    \"tokenType\": \"Bearer\",\n    \"expiresIn\": \"15m\",\n    \"user\": {\n      \"name\": \"Hana Rao\",\n      \"email\": \"hana@acme.local\",\n      \"role\": \"HR\",\n      \"isActive\": true,\n      \"lastLoginAt\": \"2026-12-24T05:06:01.184Z\",\n      \"passwordChangedAt\": null,\n      \"createdBy\": null,\n      \"updatedBy\": null,\n      \"createdAt\": \"2026-12-24T05:05:59.583Z\",\n      \"updatedAt\": \"2026-12-24T05:06:01.185Z\",\n      \"id\": \"6b2ca837951d50af9c102dd0\",\n      \"companyId\": \"6b2ca837951d50af9c102da1\",\n      \"employeeId\": \"6b2ca837951d50af9c102dc6\",\n      \"company\": {\n        \"name\": \"Acme Corp\",\n        \"subdomain\": \"acme\",\n        \"logoUrl\": null,\n        \"timezone\": \"Asia/Kolkata\",\n        \"id\": \"6b2ca837951d50af9c102da1\"\n      },\n      \"employee\": {\n        \"code\": \"ACM001\",\n        \"firstName\": \"Hana\",\n        \"lastName\": \"Rao\",\n        \"photoUrl\": null,\n        \"departmentId\": \"6b2ca837951d50af9c102da7\",\n        \"designationId\": \"6b2ca837951d50af9c102dac\",\n        \"managerId\": null,\n        \"fullName\": \"Hana Rao\",\n        \"id\": \"6b2ca837951d50af9c102dc6\"\n      }\n    }\n  }\n}"
+            },
+            {
+              "name": "400 Validation error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "login"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"not-an-email\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"error\": {\n    \"code\": \"VALIDATION_ERROR\",\n    \"message\": \"Request validation failed\",\n    \"details\": [\n      {\n        \"path\": \"email\",\n        \"message\": \"Invalid email address\"\n      },\n      {\n        \"path\": \"password\",\n        \"message\": \"Invalid input: expected string, received undefined\"\n      }\n    ]\n  }\n}"
+            },
+            {
+              "name": "401 Wrong password",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "login"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"hana@acme.local\",\n  \"password\": \"WrongPass1\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"error\": {\n    \"code\": \"UNAUTHORIZED\",\n    \"message\": \"Invalid email or password\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login (manager)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "try { const v = json.data.accessToken; if (v !== undefined && v !== null) pm.collectionVariables.set(\"managerToken\", v); } catch (e) { console.warn(\"Could not set managerToken\", e); }",
+                  "try { const v = json.data.user.employeeId; if (v !== undefined && v !== null) pm.collectionVariables.set(\"managerEmployeeId\", v); } catch (e) { console.warn(\"Could not set managerEmployeeId\", e); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"manoj@acme.local\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "No authentication."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "login"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"manoj@acme.local\",\n  \"password\": \"{{password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"accessToken\": \"eyJhbGciOiJIUzI1…\",\n    \"refreshToken\": \"eyJhbGciOiJIUzI1…\",\n    \"tokenType\": \"Bearer\",\n    \"expiresIn\": \"15m\",\n    \"user\": {\n      \"name\": \"Manoj Iyer\",\n      \"email\": \"manoj@acme.local\",\n      \"role\": \"MANAGER\",\n      \"isActive\": true,\n      \"lastLoginAt\": \"2026-12-24T05:06:01.837Z\",\n      \"passwordChangedAt\": null,\n      \"createdBy\": null,\n      \"updatedBy\": null,\n      \"createdAt\": \"2026-12-24T05:05:59.588Z\",\n      \"updatedAt\": \"2026-12-24T05:06:01.838Z\",\n      \"id\": \"6b2ca837951d50af9c102dd3\",\n      \"companyId\": \"6b2ca837951d50af9c102da1\",\n      \"employeeId\": \"6b2ca837951d50af9c102dc8\",\n      \"company\": {\n        \"name\": \"Acme Corp\",\n        \"subdomain\": \"acme\",\n        \"logoUrl\": null,\n        \"timezone\": \"Asia/Kolkata\",\n        \"id\": \"6b2ca837951d50af9c102da1\"\n      },\n      \"employee\": {\n        \"code\": \"ACM002\",\n        \"firstName\": \"Manoj\",\n        \"lastName\": \"Iyer\",\n        \"photoUrl\": null,\n        \"departmentId\": \"6b2ca837951d50af9c102da6\",\n        \"designationId\": \"6b2ca837951d50af9c102daa\",\n        \"managerId\": null,\n        \"fullName\": \"Manoj Iyer\",\n        \"id\": \"6b2ca837951d50af9c102dc8\"\n      }\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login (employee)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "try { const v = json.data.accessToken; if (v !== undefined && v !== null) pm.collectionVariables.set(\"employeeToken\", v); } catch (e) { console.warn(\"Could not set employeeToken\", e); }",
+                  "try { const v = json.data.user.employeeId; if (v !== undefined && v !== null) pm.collectionVariables.set(\"employeeEmployeeId\", v); } catch (e) { console.warn(\"Could not set employeeEmployeeId\", e); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"esha@acme.local\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "No authentication."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "login"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"esha@acme.local\",\n  \"password\": \"{{password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"accessToken\": \"eyJhbGciOiJIUzI1…\",\n    \"refreshToken\": \"eyJhbGciOiJIUzI1…\",\n    \"tokenType\": \"Bearer\",\n    \"expiresIn\": \"15m\",\n    \"user\": {\n      \"name\": \"Esha Kapoor\",\n      \"email\": \"esha@acme.local\",\n      \"role\": \"EMPLOYEE\",\n      \"isActive\": true,\n      \"lastLoginAt\": \"2026-12-24T05:06:02.110Z\",\n      \"passwordChangedAt\": null,\n      \"createdBy\": null,\n      \"updatedBy\": null,\n      \"createdAt\": \"2026-12-24T05:05:59.592Z\",\n      \"updatedAt\": \"2026-12-24T05:06:02.110Z\",\n      \"id\": \"6b2ca837951d50af9c102dd6\",\n      \"companyId\": \"6b2ca837951d50af9c102da1\",\n      \"employeeId\": \"6b2ca837951d50af9c102dca\",\n      \"company\": {\n        \"name\": \"Acme Corp\",\n        \"subdomain\": \"acme\",\n        \"logoUrl\": null,\n        \"timezone\": \"Asia/Kolkata\",\n        \"id\": \"6b2ca837951d50af9c102da1\"\n      },\n      \"employee\": {\n        \"code\": \"ACM003\",\n        \"firstName\": \"Esha\",\n        \"lastName\": \"Kapoor\",\n        \"photoUrl\": null,\n        \"departmentId\": \"6b2ca837951d50af9c102da6\",\n        \"designationId\": \"6b2ca837951d50af9c102dab\",\n        \"managerId\": \"6b2ca837951d50af9c102dc8\",\n        \"fullName\": \"Esha Kapoor\",\n        \"id\": \"6b2ca837951d50af9c102dca\"\n      }\n    }\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Attendance",
+      "item": [
+        {
+          "name": "Check in",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/attendance/check-in",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "attendance",
+                "check-in"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{employeeToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "One check-in per day; a second call returns 409.\n\nAuth: Employee (`{{employeeToken}}`)."
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/attendance/check-in",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "attendance",
+                    "check-in"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{employeeToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"companyId\": \"6b2ca837951d50af9c102da1\",\n    \"employeeId\": \"6b2ca837951d50af9c102dca\",\n    \"date\": \"2026-12-24T00:00:00.000Z\",\n    \"checkIn\": \"2026-12-24T05:06:04.534Z\",\n    \"checkOut\": null,\n    \"status\": \"LATE\",\n    \"workMinutes\": 0,\n    \"regularized\": false,\n    \"createdBy\": \"6b2ca837951d50af9c102dd6\",\n    \"updatedBy\": null,\n    \"createdAt\": \"2026-12-24T05:06:04.535Z\",\n    \"updatedAt\": \"2026-12-24T05:06:04.535Z\",\n    \"id\": \"6b2ca83c2170f581b49740d0\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Today",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/attendance/today",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "attendance",
+                "today"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{employeeToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Auth: Employee (`{{employeeToken}}`)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/attendance/today",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "attendance",
+                    "today"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{employeeToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"date\": \"2026-12-24\",\n    \"record\": {\n      \"companyId\": \"6b2ca837951d50af9c102da1\",\n      \"employeeId\": \"6b2ca837951d50af9c102dca\",\n      \"date\": \"2026-12-24T00:00:00.000Z\",\n      \"checkIn\": \"2026-12-24T05:06:04.534Z\",\n      \"checkOut\": null,\n      \"status\": \"LATE\",\n      \"workMinutes\": 0,\n      \"regularized\": false,\n      \"createdBy\": \"6b2ca837951d50af9c102dd6\",\n      \"updatedBy\": null,\n      \"createdAt\": \"2026-12-24T05:06:04.535Z\",\n      \"updatedAt\": \"2026-12-24T05:06:04.535Z\",\n      \"id\": \"6b2ca83c2170f581b49740d0\"\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Check out",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/attendance/check-out",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "attendance",
+                "check-out"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{employeeToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Auth: Employee (`{{employeeToken}}`)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/attendance/check-out",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "attendance",
+                    "check-out"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{employeeToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"companyId\": \"6b2ca837951d50af9c102da1\",\n    \"employeeId\": \"6b2ca837951d50af9c102dca\",\n    \"date\": \"2026-12-24T00:00:00.000Z\",\n    \"checkIn\": \"2026-12-24T05:06:04.534Z\",\n    \"checkOut\": \"2026-12-24T05:06:04.550Z\",\n    \"status\": \"LATE\",\n    \"workMinutes\": 0,\n    \"regularized\": false,\n    \"createdBy\": \"6b2ca837951d50af9c102dd6\",\n    \"updatedBy\": \"6b2ca837951d50af9c102dd6\",\n    \"createdAt\": \"2026-12-24T05:06:04.535Z\",\n    \"updatedAt\": \"2026-12-24T05:06:04.550Z\",\n    \"id\": \"6b2ca83c2170f581b49740d0\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "List attendance records",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/attendance?page=1&pageSize=20&sortBy=date&sortOrder=desc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "attendance"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "date"
+                },
+                {
+                  "key": "sortOrder",
+                  "value": "desc"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{employeeToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Auth: Employee (`{{employeeToken}}`)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/attendance?page=1&pageSize=20&sortBy=date&sortOrder=desc",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "attendance"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "pageSize",
+                      "value": "20"
+                    },
+                    {
+                      "key": "sortBy",
+                      "value": "date"
+                    },
+                    {
+                      "key": "sortOrder",
+                      "value": "desc"
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{employeeToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"companyId\": \"6b2ca837951d50af9c102da1\",\n      \"employeeId\": {\n        \"code\": \"ACM003\",\n        \"firstName\": \"Esha\",\n        \"lastName\": \"Kapoor\",\n        \"email\": \"esha@acme.local\",\n        \"phone\": \"+91 90000 11111\",\n        \"joinDate\": \"2024-04-01T00:00:00.000Z\",\n        \"photoUrl\": null,\n        \"departmentId\": \"6b2ca837951d50af9c102da6\",\n        \"designationId\": \"6b2ca837951d50af9c102dab\",\n        \"fullName\": \"Esha Kapoor\",\n        \"id\": \"6b2ca837951d50af9c102dca\"\n      },\n      \"date\": \"2026-12-24T00:00:00.000Z\",\n      \"checkIn\": \"2026-12-24T05:06:04.534Z\",\n      \"checkOut\": \"2026-12-24T05:06:04.550Z\",\n      \"status\": \"LATE\",\n      \"workMinutes\": 0,\n      \"regularized\": false,\n      \"createdBy\": \"6b2ca837951d50af9c102dd6\",\n      \"updatedBy\": \"6b2ca837951d50af9c102dd6\",\n      \"createdAt\": \"2026-12-24T05:06:04.535Z\",\n      \"updatedAt\": \"2026-12-24T05:06:04.550Z\",\n      \"id\": \"6b2ca83c2170f581b49740d0\"\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"pageSize\": 20,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Daily report",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/attendance/daily?date=2026-12-24&category=all&page=1&pageSize=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "attendance",
+                "daily"
+              ],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "2026-12-24"
+                },
+                {
+                  "key": "category",
+                  "value": "all"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hrToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "category: all | checked_in | yet_to_check_in | on_leave | wfh | late\n\nAuth: HR admin (`{{hrToken}}`)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/attendance/daily?date=2026-12-24&category=all&page=1&pageSize=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "attendance",
+                    "daily"
+                  ],
+                  "query": [
+                    {
+                      "key": "date",
+                      "value": "2026-12-24"
+                    },
+                    {
+                      "key": "category",
+                      "value": "all"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "pageSize",
+                      "value": "20"
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{hrToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"employee\": {\n        \"code\": \"ACM004\",\n        \"firstName\": \"Dev\",\n        \"lastName\": \"Shah\",\n        \"email\": \"dev@acme.local\",\n        \"phone\": null,\n        \"joinDate\": \"2024-04-01T00:00:00.000Z\",\n        \"photoUrl\": null,\n        \"departmentId\": {\n          \"name\": \"Engineering\",\n          \"id\": \"6b2ca837951d50af9c102da6\"\n        },\n        \"designationId\": {\n          \"name\": \"Software Engineer\",\n          \"id\": \"6b2ca837951d50af9c102dab\"\n        },\n        \"fullName\": \"Dev Shah\",\n        \"id\": \"6b2ca837951d50af9c102dcb\"\n      },\n      \"status\": \"NOT_CHECKED_IN\",\n      \"attendance\": null,\n      \"leave\": null,\n      \"wfh\": null\n    },\n    {\n      \"employee\": {\n        \"code\": \"ACM003\",\n        \"firstName\": \"Esha\",\n        \"lastName\": \"Kapoor\",\n        \"email\": \"esha@acme.local\",\n        \"phone\": \"+91 90000 11111\",\n        \"joinDate\": \"2024-04-01T00:00:00.000Z\",\n        \"photoUrl\": null,\n        \"departmentId\": {\n          \"name\": \"Engineering\",\n          \"id\": \"6b2ca837951d50af9c102da6\"\n        },\n        \"designationId\": {\n          \"name\": \"Software Engineer\",\n          \"id\": \"6b2ca837951d50af9c102dab\"\n        },\n        \"fullName\": \"Esha Kapoor\",\n        \"id\": \"6b2ca837951d50af9c102dca\"\n      },\n      \"status\": \"LATE\",\n      \"attendance\": {\n        \"companyId\": \"6b2ca837951d50af9c102da1\",\n        \"employeeId\": \"6b2ca837951d50af9c102dca\",\n        \"date\": \"2026-12-24T00:00:00.000Z\",\n        \"checkIn\": \"2026-12-24T05:06:04.534Z\",\n        \"checkOut\": \"2026-12-24T05:06:04.550Z\",\n        \"status\": \"LATE\",\n        \"workMinutes\": 0,\n        \"regularized\": false,\n        \"createdBy\": \"6b2ca837951d50af9c102dd6\",\n        \"updatedBy\": \"6b2ca837951d50af9c102dd6\",\n        \"createdAt\": \"2026-12-24T05:06:04.535Z\",\n        \"updatedAt\": \"2026-12-24T05:06:04.550Z\",\n        \"id\": \"6b2ca83c2170f581b49740d0\"\n      },\n      \"leave\": null,\n      \"wfh\": null\n    },\n    {\n      \"employee\": {\n        \"code\": \"ACM001\",\n        \"firstName\": \"Hana\",\n        \"lastName\": \"Rao\",\n        \"email\": \"hana@acme.local\",\n        \"phone\": null,\n        \"joinDate\": \"2024-04-01T00:00:00.000Z\",\n        \"photoUrl\": null,\n        \"departmentId\": {\n          \"name\": \"People\",\n          \"id\": \"6b2ca837951d50af9c102da7\"\n        },\n        \"designationId\": {\n          \"name\": \"HR Executive\",\n          \"id\": \"6b2ca837951d50af9c102dac\"\n        },\n        \"fullName\": \"Hana Rao\",\n        \"id\": \"6b2ca837951d50af9c102dc6\"\n      },\n      \"status\": \"NOT_CHECKED_IN\",\n      \"attendance\": null,\n      \"leave\": null,\n      \"wfh\": null\n    },\n    {\n      \"employee\": {\n        \"code\": \"ACM002\",\n        \"firstName\": \"Manoj\",\n        \"lastName\": \"Iyer\",\n        \"email\": \"manoj@acme.local\",\n        \"phone\": null,\n        \"joinDate\": \"2024-04-01T00:00:00.000Z\",\n        \"photoUrl\": null,\n        \"departmentId\": {\n          \"name\": \"Engineering\",\n          \"id\": \"6b2ca837951d50af9c102da6\"\n        },\n        \"designationId\": {\n          \"name\": \"Engineering Manager\",\n          \"id\": \"6b2ca837951d50af9c102daa\"\n        },\n        \"fullName\": \"Manoj Iyer\",\n        \"id\": \"6b2ca837951d50af9c102dc8\"\n      },\n      \"status\": \"NOT_CHECKED_IN\",\n      \"attendance\": null,\n      \"leave\": null,\n      \"wfh\": null\n    },\n    {\n      \"employee\": {\n        \"code\": \"ACM005\",\n        \"firstName\": \"Priya\",\n        \"lastName\": \"Nair\",\n        \"email\": \"priya@acme.local\",\n        \"phone\": null,\n        \"joinDate\": \"2024-04-01T00:00:00.000Z\",\n        \"photoUrl\": null,\n        \"departmentId\": {\n          \"name\": \"Engineering\",\n          \"id\": \"6b2ca837951d50af9c102da6\"\n        },\n        \"designationId\": {\n          \"name\": \"Software Engineer\",\n          \"id\": \"6b2ca837951d50af9c102dab\"\n        },\n        \"fullName\": \"Priya Nair\",\n        \"id\": \"6b2ca837951d50af9c102dcc\"\n      },\n      \"status\": \"NOT_CHECKED_IN\",\n      \"attendance\": null,\n      \"leave\": null,\n      \"wfh\": null\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"pageSize\": 20,\n    \"total\": 5,\n    \"totalPages\": 1,\n    \"date\": \"2026-12-24\",\n    \"isWorkingDay\": true,\n    \"counts\": {\n      \"total\": 5,\n      \"checkedIn\": 1,\n      \"late\": 1,\n      \"onLeave\": 0,\n      \"wfh\": 0,\n      \"yetToCheckIn\": 4\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Monthly calendar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/attendance/monthly?month=2026-12",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "attendance",
+                "monthly"
+              ],
+              "query": [
+                {
+                  "key": "month",
+                  "value": "2026-12"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{employeeToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Auth: Employee (`{{employeeToken}}`)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/attendance/monthly?month=2026-12",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "attendance",
+                    "monthly"
+                  ],
+                  "query": [
+                    {
+                      "key": "month",
+                      "value": "2026-12"
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{employeeToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"employee\": {\n      \"code\": \"ACM003\",\n      \"firstName\": \"Esha\",\n      \"lastName\": \"Kapoor\",\n      \"email\": \"esha@acme.local\",\n      \"phone\": \"+91 90000 11111\",\n      \"joinDate\": \"2024-04-01T00:00:00.000Z\",\n      \"photoUrl\": null,\n      \"departmentId\": \"6b2ca837951d50af9c102da6\",\n      \"designationId\": \"6b2ca837951d50af9c102dab\",\n      \"fullName\": \"Esha Kapoor\",\n      \"id\": \"6b2ca837951d50af9c102dca\"\n    },\n    \"month\": \"2026-12\",\n    \"days\": [\n      {\n        \"date\": \"2026-12-01\",\n        \"status\": \"ABSENT\",\n        \"wfh\": false,\n        \"checkIn\": null,\n        \"checkOut\": null,\n        \"workMinutes\": 0,\n        \"regularized\": false,\n        \"leaveType\": null\n      },\n      {\n        \"date\": \"2026-12-02\",\n        \"status\": \"ABSENT\",\n        \"wfh\": false,\n        \"checkIn\": null,\n        \"checkOut\": null,\n        \"workMinutes\": 0,\n        \"regularized\": false,\n        \"leaveType\": null\n      },\n      {\n        \"date\": \"2026-12-03\",\n        \"status\": \"ABSENT\",\n        \"wfh\": false,\n        \"checkIn\": null,\n        \"checkOut\": null,\n        \"workMinutes\": 0,\n        \"regularized\": false,\n        \"leaveType\": null\n      },\n      {\n        \"date\": \"2026-12-04\",\n        \"status\": \"ABSENT\",\n        \"wfh\": false,\n        \"checkIn\": null,\n        \"checkOut\": null,\n        \"workMinutes\": 0,\n        \"regularized\": false,\n        \"leaveType\": null\n      },\n      {\n        \"date\": \"2026-12-05\",\n        \"status\": \"WEEKEND\",\n        \"wfh\": false,\n        \"checkIn\": null,\n        \"checkOut\": null,\n        \"workMinutes\": 0,\n        \"regularized\": false,\n        \"leaveType\": null\n      },\n      {\n        \"date\": \"2026-12-06\",\n        \"status\": \"WEEKEND\",\n        \"wfh\": false,\n        \"checkIn\": null,\n        \"checkOut\": null,\n        \"workMinutes\": 0,\n        \"regularized\": false,\n        \"leaveType\": null\n      },\n      {\n        \"date\": \"2026-12-07\",\n        \"status\": \"ABSENT\",\n        \"wfh\": false,\n        \"checkIn\": null,\n        \"checkOut\": null,\n        \"workMinutes\": 0,\n        \"regularized\": false,\n        \"leaveType\": null\n      },\n      {\n        \"date\": \"2026-12-08\",\n        \"status\": \"ABSENT\",\n        \"wfh\": false,\n        \"checkIn\": null,\n        \"checkOut\": null,\n        \"workMinutes\": 0,\n        \"regularized\": false,\n        \"leaveType\": null\n      },\n      {\n        \"date\": \"2026-12-09\",\n        \"status\": \"ABSENT\",\n        \"wfh\": false,\n        \"checkIn\": null,\n        \"checkOut\": null,\n        \"workMinutes\": 0,\n        \"regularized\": false,\n        \"leaveType\": null\n      },\n      {\n        \"date\": \"2026-12-10\",\n        \"status\": \"ABSENT\",\n        \"wfh\": false,\n        \"checkIn\": null,\n        \"checkOut\": null,\n        \"workMinutes\": 0,\n        \"regularized\": false,\n        \"leaveType\": null\n      }\n    ],\n    \"summary\": {\n      \"present\": 0,\n      \"late\": 1,\n      \"absent\": 17,\n      \"onLeave\": 0,\n      \"wfh\": 0,\n      \"holidays\": 1,\n      \"workMinutes\": 0\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Monthly summary (per day)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/attendance/summary?month=2026-12",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "attendance",
+                "summary"
+              ],
+              "query": [
+                {
+                  "key": "month",
+                  "value": "2026-12"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hrToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Auth: HR admin (`{{hrToken}}`)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/attendance/summary?month=2026-12",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "attendance",
+                    "summary"
+                  ],
+                  "query": [
+                    {
+                      "key": "month",
+                      "value": "2026-12"
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{hrToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"date\": \"2026-12-01\",\n      \"isWorkingDay\": true,\n      \"isHoliday\": false,\n      \"present\": 0,\n      \"late\": 0,\n      \"onLeave\": 0,\n      \"wfh\": 0,\n      \"headcount\": 5\n    },\n    {\n      \"date\": \"2026-12-02\",\n      \"isWorkingDay\": true,\n      \"isHoliday\": false,\n      \"present\": 0,\n      \"late\": 0,\n      \"onLeave\": 0,\n      \"wfh\": 0,\n      \"headcount\": 5\n    },\n    {\n      \"date\": \"2026-12-03\",\n      \"isWorkingDay\": true,\n      \"isHoliday\": false,\n      \"present\": 0,\n      \"late\": 0,\n      \"onLeave\": 0,\n      \"wfh\": 0,\n      \"headcount\": 5\n    },\n    {\n      \"date\": \"2026-12-04\",\n      \"isWorkingDay\": true,\n      \"isHoliday\": false,\n      \"present\": 0,\n      \"late\": 0,\n      \"onLeave\": 0,\n      \"wfh\": 0,\n      \"headcount\": 5\n    },\n    {\n      \"date\": \"2026-12-05\",\n      \"isWorkingDay\": false,\n      \"isHoliday\": false,\n      \"present\": 0,\n      \"late\": 0,\n      \"onLeave\": 0,\n      \"wfh\": 0,\n      \"headcount\": 5\n    }\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000"
+    },
+    {
+      "key": "password",
+      "value": "DemoPass123"
+    },
+    {
+      "key": "resetToken",
+      "value": ""
+    }
+  ]
+}

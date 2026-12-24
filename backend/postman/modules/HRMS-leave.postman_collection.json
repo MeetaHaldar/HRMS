@@ -1,0 +1,2468 @@
+{
+  "info": {
+    "name": "HRMS API · Leave",
+    "description": "REST API of the HRMS backend. Every response uses the envelope `{ success, data, meta? }` or `{ success: false, error: { code, message, details? } }`.\n\n**Run order:** start with the *Auth* folder. Its login requests store `hrToken`, `managerToken`, `employeeToken` and `superAdminToken`. Requests that create records store their ids (for example `newEmployeeId`) for the requests after them, so *Run collection* works top to bottom.\n\n**Setup:** start the API (`npm run dev` in `backend/`), seed it (`npm run seed`), set `password` to the seed password and `baseUrl` if the API is not on `http://localhost:4000`.\n\nExamples are real responses recorded against freshly seeded data. Tokens are shortened and long arrays trimmed. Interactive docs: `{{baseUrl}}/api/docs`.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "0. Sign in",
+      "description": "Run these first; they store the role tokens.",
+      "item": [
+        {
+          "name": "Login (super admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "try { const v = json.data.accessToken; if (v !== undefined && v !== null) pm.collectionVariables.set(\"superAdminToken\", v); } catch (e) { console.warn(\"Could not set superAdminToken\", e); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"superadmin@hrms.local\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "No authentication."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "login"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"superadmin@hrms.local\",\n  \"password\": \"{{password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"accessToken\": \"eyJhbGciOiJIUzI1…\",\n    \"refreshToken\": \"eyJhbGciOiJIUzI1…\",\n    \"tokenType\": \"Bearer\",\n    \"expiresIn\": \"15m\",\n    \"user\": {\n      \"email\": \"superadmin@hrms.local\",\n      \"createdAt\": \"2026-12-24T05:05:59.483Z\",\n      \"createdBy\": null,\n      \"isActive\": true,\n      \"lastLoginAt\": \"2026-12-24T05:06:00.820Z\",\n      \"name\": \"Platform Admin\",\n      \"passwordChangedAt\": null,\n      \"role\": \"SUPER_ADMIN\",\n      \"updatedAt\": \"2026-12-24T05:06:00.826Z\",\n      \"updatedBy\": null,\n      \"id\": \"6b2ca837bc143c68cdd7623c\",\n      \"companyId\": null,\n      \"employeeId\": null,\n      \"company\": null,\n      \"employee\": null\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login (HR admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "try { const v = json.data.accessToken; if (v !== undefined && v !== null) pm.collectionVariables.set(\"hrToken\", v); } catch (e) { console.warn(\"Could not set hrToken\", e); }",
+                  "try { const v = json.data.refreshToken; if (v !== undefined && v !== null) pm.collectionVariables.set(\"hrRefreshToken\", v); } catch (e) { console.warn(\"Could not set hrRefreshToken\", e); }",
+                  "try { const v = json.data.user.companyId; if (v !== undefined && v !== null) pm.collectionVariables.set(\"companyId\", v); } catch (e) { console.warn(\"Could not set companyId\", e); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"hana@acme.local\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "No authentication."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "login"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"hana@acme.local\",\n  \"password\": \"{{password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"accessToken\": \"eyJhbGciOiJIUzI1…\",\n    \"refreshToken\": \"eyJhbGciOiJIUzI1…\",\n    \"tokenType\": \"Bearer\",\n    \"expiresIn\": \"15m\",\n    \"user\": {\n      \"name\": \"Hana Rao\",\n      \"email\": \"hana@acme.local\",\n      \"role\": \"HR\",\n      \"isActive\": true,\n      \"lastLoginAt\": \"2026-12-24T05:06:01.184Z\",\n      \"passwordChangedAt\": null,\n      \"createdBy\": null,\n      \"updatedBy\": null,\n      \"createdAt\": \"2026-12-24T05:05:59.583Z\",\n      \"updatedAt\": \"2026-12-24T05:06:01.185Z\",\n      \"id\": \"6b2ca837951d50af9c102dd0\",\n      \"companyId\": \"6b2ca837951d50af9c102da1\",\n      \"employeeId\": \"6b2ca837951d50af9c102dc6\",\n      \"company\": {\n        \"name\": \"Acme Corp\",\n        \"subdomain\": \"acme\",\n        \"logoUrl\": null,\n        \"timezone\": \"Asia/Kolkata\",\n        \"id\": \"6b2ca837951d50af9c102da1\"\n      },\n      \"employee\": {\n        \"code\": \"ACM001\",\n        \"firstName\": \"Hana\",\n        \"lastName\": \"Rao\",\n        \"photoUrl\": null,\n        \"departmentId\": \"6b2ca837951d50af9c102da7\",\n        \"designationId\": \"6b2ca837951d50af9c102dac\",\n        \"managerId\": null,\n        \"fullName\": \"Hana Rao\",\n        \"id\": \"6b2ca837951d50af9c102dc6\"\n      }\n    }\n  }\n}"
+            },
+            {
+              "name": "400 Validation error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "login"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"not-an-email\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"error\": {\n    \"code\": \"VALIDATION_ERROR\",\n    \"message\": \"Request validation failed\",\n    \"details\": [\n      {\n        \"path\": \"email\",\n        \"message\": \"Invalid email address\"\n      },\n      {\n        \"path\": \"password\",\n        \"message\": \"Invalid input: expected string, received undefined\"\n      }\n    ]\n  }\n}"
+            },
+            {
+              "name": "401 Wrong password",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "login"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"hana@acme.local\",\n  \"password\": \"WrongPass1\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"error\": {\n    \"code\": \"UNAUTHORIZED\",\n    \"message\": \"Invalid email or password\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login (manager)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "try { const v = json.data.accessToken; if (v !== undefined && v !== null) pm.collectionVariables.set(\"managerToken\", v); } catch (e) { console.warn(\"Could not set managerToken\", e); }",
+                  "try { const v = json.data.user.employeeId; if (v !== undefined && v !== null) pm.collectionVariables.set(\"managerEmployeeId\", v); } catch (e) { console.warn(\"Could not set managerEmployeeId\", e); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"manoj@acme.local\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "No authentication."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "login"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"manoj@acme.local\",\n  \"password\": \"{{password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"accessToken\": \"eyJhbGciOiJIUzI1…\",\n    \"refreshToken\": \"eyJhbGciOiJIUzI1…\",\n    \"tokenType\": \"Bearer\",\n    \"expiresIn\": \"15m\",\n    \"user\": {\n      \"name\": \"Manoj Iyer\",\n      \"email\": \"manoj@acme.local\",\n      \"role\": \"MANAGER\",\n      \"isActive\": true,\n      \"lastLoginAt\": \"2026-12-24T05:06:01.837Z\",\n      \"passwordChangedAt\": null,\n      \"createdBy\": null,\n      \"updatedBy\": null,\n      \"createdAt\": \"2026-12-24T05:05:59.588Z\",\n      \"updatedAt\": \"2026-12-24T05:06:01.838Z\",\n      \"id\": \"6b2ca837951d50af9c102dd3\",\n      \"companyId\": \"6b2ca837951d50af9c102da1\",\n      \"employeeId\": \"6b2ca837951d50af9c102dc8\",\n      \"company\": {\n        \"name\": \"Acme Corp\",\n        \"subdomain\": \"acme\",\n        \"logoUrl\": null,\n        \"timezone\": \"Asia/Kolkata\",\n        \"id\": \"6b2ca837951d50af9c102da1\"\n      },\n      \"employee\": {\n        \"code\": \"ACM002\",\n        \"firstName\": \"Manoj\",\n        \"lastName\": \"Iyer\",\n        \"photoUrl\": null,\n        \"departmentId\": \"6b2ca837951d50af9c102da6\",\n        \"designationId\": \"6b2ca837951d50af9c102daa\",\n        \"managerId\": null,\n        \"fullName\": \"Manoj Iyer\",\n        \"id\": \"6b2ca837951d50af9c102dc8\"\n      }\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login (employee)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "try { const v = json.data.accessToken; if (v !== undefined && v !== null) pm.collectionVariables.set(\"employeeToken\", v); } catch (e) { console.warn(\"Could not set employeeToken\", e); }",
+                  "try { const v = json.data.user.employeeId; if (v !== undefined && v !== null) pm.collectionVariables.set(\"employeeEmployeeId\", v); } catch (e) { console.warn(\"Could not set employeeEmployeeId\", e); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"esha@acme.local\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "No authentication."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "login"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"esha@acme.local\",\n  \"password\": \"{{password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"accessToken\": \"eyJhbGciOiJIUzI1…\",\n    \"refreshToken\": \"eyJhbGciOiJIUzI1…\",\n    \"tokenType\": \"Bearer\",\n    \"expiresIn\": \"15m\",\n    \"user\": {\n      \"name\": \"Esha Kapoor\",\n      \"email\": \"esha@acme.local\",\n      \"role\": \"EMPLOYEE\",\n      \"isActive\": true,\n      \"lastLoginAt\": \"2026-12-24T05:06:02.110Z\",\n      \"passwordChangedAt\": null,\n      \"createdBy\": null,\n      \"updatedBy\": null,\n      \"createdAt\": \"2026-12-24T05:05:59.592Z\",\n      \"updatedAt\": \"2026-12-24T05:06:02.110Z\",\n      \"id\": \"6b2ca837951d50af9c102dd6\",\n      \"companyId\": \"6b2ca837951d50af9c102da1\",\n      \"employeeId\": \"6b2ca837951d50af9c102dca\",\n      \"company\": {\n        \"name\": \"Acme Corp\",\n        \"subdomain\": \"acme\",\n        \"logoUrl\": null,\n        \"timezone\": \"Asia/Kolkata\",\n        \"id\": \"6b2ca837951d50af9c102da1\"\n      },\n      \"employee\": {\n        \"code\": \"ACM003\",\n        \"firstName\": \"Esha\",\n        \"lastName\": \"Kapoor\",\n        \"photoUrl\": null,\n        \"departmentId\": \"6b2ca837951d50af9c102da6\",\n        \"designationId\": \"6b2ca837951d50af9c102dab\",\n        \"managerId\": \"6b2ca837951d50af9c102dc8\",\n        \"fullName\": \"Esha Kapoor\",\n        \"id\": \"6b2ca837951d50af9c102dca\"\n      }\n    }\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Leave",
+      "item": [
+        {
+          "name": "List leave types",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "try { const v = json.data.find((t) => t.name === 'Casual leave').id; if (v !== undefined && v !== null) pm.collectionVariables.set(\"casualLeaveTypeId\", v); } catch (e) { console.warn(\"Could not set casualLeaveTypeId\", e); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/leave/types?page=1&pageSize=20&sortBy=name&sortOrder=asc&isActive=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "leave",
+                "types"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "name"
+                },
+                {
+                  "key": "sortOrder",
+                  "value": "asc"
+                },
+                {
+                  "key": "isActive",
+                  "value": "true"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{employeeToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Auth: Employee (`{{employeeToken}}`)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/leave/types?page=1&pageSize=20&sortBy=name&sortOrder=asc&isActive=true",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "leave",
+                    "types"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "pageSize",
+                      "value": "20"
+                    },
+                    {
+                      "key": "sortBy",
+                      "value": "name"
+                    },
+                    {
+                      "key": "sortOrder",
+                      "value": "asc"
+                    },
+                    {
+                      "key": "isActive",
+                      "value": "true"
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{employeeToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"companyId\": \"6b2ca837951d50af9c102da1\",\n      \"name\": \"Casual leave\",\n      \"isPaid\": true,\n      \"daysPerYear\": 12,\n      \"isActive\": true,\n      \"createdBy\": null,\n      \"updatedBy\": null,\n      \"createdAt\": \"2026-12-24T05:05:59.547Z\",\n      \"updatedAt\": \"2026-12-24T05:05:59.547Z\",\n      \"id\": \"6b2ca837951d50af9c102db0\"\n    },\n    {\n      \"companyId\": \"6b2ca837951d50af9c102da1\",\n      \"name\": \"Sick leave\",\n      \"isPaid\": true,\n      \"daysPerYear\": 8,\n      \"isActive\": true,\n      \"createdBy\": null,\n      \"updatedBy\": null,\n      \"createdAt\": \"2026-12-24T05:05:59.547Z\",\n      \"updatedAt\": \"2026-12-24T05:05:59.547Z\",\n      \"id\": \"6b2ca837951d50af9c102db1\"\n    },\n    {\n      \"companyId\": \"6b2ca837951d50af9c102da1\",\n      \"name\": \"Unpaid leave\",\n      \"isPaid\": false,\n      \"daysPerYear\": 0,\n      \"isActive\": true,\n      \"createdBy\": null,\n      \"updatedBy\": null,\n      \"createdAt\": \"2026-12-24T05:05:59.547Z\",\n      \"updatedAt\": \"2026-12-24T05:05:59.547Z\",\n      \"id\": \"6b2ca837951d50af9c102db2\"\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"pageSize\": 20,\n    \"total\": 3,\n    \"totalPages\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create leave type",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "try { const v = json.data.id; if (v !== undefined && v !== null) pm.collectionVariables.set(\"leaveTypeId\", v); } catch (e) { console.warn(\"Could not set leaveTypeId\", e); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/leave/types",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "leave",
+                "types"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hrToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Study leave {{$timestamp}}\",\n  \"isPaid\": true,\n  \"daysPerYear\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Auth: HR admin (`{{hrToken}}`)."
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/leave/types",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "leave",
+                    "types"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{hrToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Study leave {{$timestamp}}\",\n  \"isPaid\": true,\n  \"daysPerYear\": 5\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"companyId\": \"6b2ca837951d50af9c102da1\",\n    \"name\": \"Study leave 1798088760\",\n    \"isPaid\": true,\n    \"daysPerYear\": 5,\n    \"isActive\": true,\n    \"createdBy\": \"6b2ca837951d50af9c102dd0\",\n    \"updatedBy\": null,\n    \"createdAt\": \"2026-12-24T05:06:04.609Z\",\n    \"updatedAt\": \"2026-12-24T05:06:04.609Z\",\n    \"id\": \"6b2ca83c2170f581b49740f1\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update leave type",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/leave/types/{{leaveTypeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "leave",
+                "types",
+                "{{leaveTypeId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hrToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"daysPerYear\": 6\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Auth: HR admin (`{{hrToken}}`)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/leave/types/{{leaveTypeId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "leave",
+                    "types",
+                    "{{leaveTypeId}}"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{hrToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"daysPerYear\": 6\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"companyId\": \"6b2ca837951d50af9c102da1\",\n    \"name\": \"Study leave 1798088760\",\n    \"isPaid\": true,\n    \"daysPerYear\": 6,\n    \"isActive\": true,\n    \"createdBy\": \"6b2ca837951d50af9c102dd0\",\n    \"updatedBy\": \"6b2ca837951d50af9c102dd0\",\n    \"createdAt\": \"2026-12-24T05:06:04.609Z\",\n    \"updatedAt\": \"2026-12-24T05:06:04.614Z\",\n    \"id\": \"6b2ca83c2170f581b49740f1\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete leave type",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/leave/types/{{leaveTypeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "leave",
+                "types",
+                "{{leaveTypeId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hrToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Types used by requests are deactivated instead of deleted.\n\nAuth: HR admin (`{{hrToken}}`)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/leave/types/{{leaveTypeId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "leave",
+                    "types",
+                    "{{leaveTypeId}}"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{hrToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"6b2ca83c2170f581b49740f1\",\n    \"deleted\": true\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "My leave balances",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "try { const v = json.data[0].id; if (v !== undefined && v !== null) pm.collectionVariables.set(\"leaveBalanceId\", v); } catch (e) { console.warn(\"Could not set leaveBalanceId\", e); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/leave/balances?year=2027",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "leave",
+                "balances"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2027"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{employeeToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Auth: Employee (`{{employeeToken}}`)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/leave/balances?year=2027",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "leave",
+                    "balances"
+                  ],
+                  "query": [
+                    {
+                      "key": "year",
+                      "value": "2027"
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{employeeToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"year\": 2027,\n      \"leaveTypeId\": {\n        \"name\": \"Casual leave\",\n        \"isPaid\": true,\n        \"isActive\": true,\n        \"id\": \"6b2ca837951d50af9c102db0\"\n      },\n      \"companyId\": \"6b2ca837951d50af9c102da1\",\n      \"employeeId\": \"6b2ca837951d50af9c102dca\",\n      \"allocated\": 12,\n      \"createdAt\": \"2026-12-24T05:06:04.630Z\",\n      \"createdBy\": null,\n      \"pending\": 0,\n      \"updatedAt\": \"2026-12-24T05:06:04.630Z\",\n      \"updatedBy\": null,\n      \"used\": 0,\n      \"id\": \"6b2ca83cbc143c68cdd763a3\",\n      \"available\": 12\n    },\n    {\n      \"leaveTypeId\": {\n        \"name\": \"Sick leave\",\n        \"isPaid\": true,\n        \"isActive\": true,\n        \"id\": \"6b2ca837951d50af9c102db1\"\n      },\n      \"companyId\": \"6b2ca837951d50af9c102da1\",\n      \"employeeId\": \"6b2ca837951d50af9c102dca\",\n      \"year\": 2027,\n      \"allocated\": 8,\n      \"createdAt\": \"2026-12-24T05:06:04.630Z\",\n      \"createdBy\": null,\n      \"pending\": 0,\n      \"updatedAt\": \"2026-12-24T05:06:04.630Z\",\n      \"updatedBy\": null,\n      \"used\": 0,\n      \"id\": \"6b2ca83cbc143c68cdd763a4\",\n      \"available\": 8\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Adjust leave allocation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/leave/balances/{{leaveBalanceId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "leave",
+                "balances",
+                "{{leaveBalanceId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hrToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"allocated\": 14\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Auth: HR admin (`{{hrToken}}`)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/leave/balances/{{leaveBalanceId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "leave",
+                    "balances",
+                    "{{leaveBalanceId}}"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{hrToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"allocated\": 14\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"year\": 2027,\n    \"leaveTypeId\": \"6b2ca837951d50af9c102db0\",\n    \"companyId\": \"6b2ca837951d50af9c102da1\",\n    \"employeeId\": \"6b2ca837951d50af9c102dca\",\n    \"allocated\": 14,\n    \"createdAt\": \"2026-12-24T05:06:04.630Z\",\n    \"createdBy\": null,\n    \"pending\": 0,\n    \"updatedAt\": \"2026-12-24T05:06:04.647Z\",\n    \"updatedBy\": \"6b2ca837951d50af9c102dd0\",\n    \"used\": 0,\n    \"id\": \"6b2ca83cbc143c68cdd763a3\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Apply for leave",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "try { const v = json.data.id; if (v !== undefined && v !== null) pm.collectionVariables.set(\"leaveRequestId\", v); } catch (e) { console.warn(\"Could not set leaveRequestId\", e); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/leave/requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "leave",
+                "requests"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{employeeToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leaveTypeId\": \"{{casualLeaveTypeId}}\",\n  \"startDate\": \"2027-02-01\",\n  \"endDate\": \"2027-02-02\",\n  \"reason\": \"Family function\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Auth: Employee (`{{employeeToken}}`)."
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/leave/requests",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "leave",
+                    "requests"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{employeeToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"leaveTypeId\": \"{{casualLeaveTypeId}}\",\n  \"startDate\": \"2027-02-01\",\n  \"endDate\": \"2027-02-02\",\n  \"reason\": \"Family function\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"companyId\": \"6b2ca837951d50af9c102da1\",\n    \"employeeId\": {\n      \"code\": \"ACM003\",\n      \"firstName\": \"Esha\",\n      \"lastName\": \"Kapoor\",\n      \"email\": \"esha@acme.local\",\n      \"photoUrl\": null,\n      \"managerId\": \"6b2ca837951d50af9c102dc8\",\n      \"fullName\": \"Esha Kapoor\",\n      \"id\": \"6b2ca837951d50af9c102dca\"\n    },\n    \"leaveTypeId\": {\n      \"name\": \"Casual leave\",\n      \"isPaid\": true,\n      \"id\": \"6b2ca837951d50af9c102db0\"\n    },\n    \"startDate\": \"2027-02-01T00:00:00.000Z\",\n    \"endDate\": \"2027-02-02T00:00:00.000Z\",\n    \"days\": 2,\n    \"reason\": \"Family function\",\n    \"status\": \"PENDING\",\n    \"decidedBy\": null,\n    \"decidedAt\": null,\n    \"decisionNote\": null,\n    \"createdBy\": \"6b2ca837951d50af9c102dd6\",\n    \"updatedBy\": null,\n    \"createdAt\": \"2026-12-24T05:06:04.667Z\",\n    \"updatedAt\": \"2026-12-24T05:06:04.667Z\",\n    \"id\": \"6b2ca83c2170f581b4974107\"\n  }\n}"
+            },
+            {
+              "name": "400 End before start",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/leave/requests",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "leave",
+                    "requests"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{employeeToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"leaveTypeId\": \"{{casualLeaveTypeId}}\",\n  \"startDate\": \"2027-02-02\",\n  \"endDate\": \"2027-02-01\",\n  \"reason\": \"Backwards\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"error\": {\n    \"code\": \"VALIDATION_ERROR\",\n    \"message\": \"Request validation failed\",\n    \"details\": [\n      {\n        \"path\": \"endDate\",\n        \"message\": \"endDate must be on or after startDate\"\n      }\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get leave request",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/leave/requests/{{leaveRequestId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "leave",
+                "requests",
+                "{{leaveRequestId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{employeeToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Auth: Employee (`{{employeeToken}}`)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/leave/requests/{{leaveRequestId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "leave",
+                    "requests",
+                    "{{leaveRequestId}}"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{employeeToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"companyId\": \"6b2ca837951d50af9c102da1\",\n    \"employeeId\": {\n      \"code\": \"ACM003\",\n      \"firstName\": \"Esha\",\n      \"lastName\": \"Kapoor\",\n      \"email\": \"esha@acme.local\",\n      \"photoUrl\": null,\n      \"managerId\": \"6b2ca837951d50af9c102dc8\",\n      \"fullName\": \"Esha Kapoor\",\n      \"id\": \"6b2ca837951d50af9c102dca\"\n    },\n    \"leaveTypeId\": {\n      \"name\": \"Casual leave\",\n      \"isPaid\": true,\n      \"id\": \"6b2ca837951d50af9c102db0\"\n    },\n    \"startDate\": \"2027-02-01T00:00:00.000Z\",\n    \"endDate\": \"2027-02-02T00:00:00.000Z\",\n    \"days\": 2,\n    \"reason\": \"Family function\",\n    \"status\": \"PENDING\",\n    \"decidedBy\": null,\n    \"decidedAt\": null,\n    \"decisionNote\": null,\n    \"createdBy\": \"6b2ca837951d50af9c102dd6\",\n    \"updatedBy\": null,\n    \"createdAt\": \"2026-12-24T05:06:04.667Z\",\n    \"updatedAt\": \"2026-12-24T05:06:04.667Z\",\n    \"id\": \"6b2ca83c2170f581b4974107\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Pending requests I can decide",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/leave/requests?page=1&pageSize=20&sortBy=createdAt&sortOrder=asc&status=PENDING&actionable=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "leave",
+                "requests"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "createdAt"
+                },
+                {
+                  "key": "sortOrder",
+                  "value": "asc"
+                },
+                {
+                  "key": "status",
+                  "value": "PENDING"
+                },
+                {
+                  "key": "actionable",
+                  "value": "true"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{managerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Auth: Manager (`{{managerToken}}`)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/leave/requests?page=1&pageSize=20&sortBy=createdAt&sortOrder=asc&status=PENDING&actionable=true",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "leave",
+                    "requests"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "pageSize",
+                      "value": "20"
+                    },
+                    {
+                      "key": "sortBy",
+                      "value": "createdAt"
+                    },
+                    {
+                      "key": "sortOrder",
+                      "value": "asc"
+                    },
+                    {
+                      "key": "status",
+                      "value": "PENDING"
+                    },
+                    {
+                      "key": "actionable",
+                      "value": "true"
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{managerToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"companyId\": \"6b2ca837951d50af9c102da1\",\n      \"employeeId\": {\n        \"code\": \"ACM003\",\n        \"firstName\": \"Esha\",\n        \"lastName\": \"Kapoor\",\n        \"email\": \"esha@acme.local\",\n        \"photoUrl\": null,\n        \"managerId\": \"6b2ca837951d50af9c102dc8\",\n        \"fullName\": \"Esha Kapoor\",\n        \"id\": \"6b2ca837951d50af9c102dca\"\n      },\n      \"leaveTypeId\": {\n        \"name\": \"Casual leave\",\n        \"isPaid\": true,\n        \"id\": \"6b2ca837951d50af9c102db0\"\n      },\n      \"startDate\": \"2027-02-01T00:00:00.000Z\",\n      \"endDate\": \"2027-02-02T00:00:00.000Z\",\n      \"days\": 2,\n      \"reason\": \"Family function\",\n      \"status\": \"PENDING\",\n      \"decidedBy\": null,\n      \"decidedAt\": null,\n      \"decisionNote\": null,\n      \"createdBy\": \"6b2ca837951d50af9c102dd6\",\n      \"updatedBy\": null,\n      \"createdAt\": \"2026-12-24T05:06:04.667Z\",\n      \"updatedAt\": \"2026-12-24T05:06:04.667Z\",\n      \"id\": \"6b2ca83c2170f581b4974107\"\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"pageSize\": 20,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Approve leave",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/leave/requests/{{leaveRequestId}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "leave",
+                "requests",
+                "{{leaveRequestId}}",
+                "approve"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{managerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Enjoy!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Auth: Manager (`{{managerToken}}`)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/leave/requests/{{leaveRequestId}}/approve",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "leave",
+                    "requests",
+                    "{{leaveRequestId}}",
+                    "approve"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{managerToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"note\": \"Enjoy!\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"companyId\": \"6b2ca837951d50af9c102da1\",\n    \"employeeId\": {\n      \"code\": \"ACM003\",\n      \"firstName\": \"Esha\",\n      \"lastName\": \"Kapoor\",\n      \"email\": \"esha@acme.local\",\n      \"photoUrl\": null,\n      \"managerId\": \"6b2ca837951d50af9c102dc8\",\n      \"fullName\": \"Esha Kapoor\",\n      \"id\": \"6b2ca837951d50af9c102dca\"\n    },\n    \"leaveTypeId\": {\n      \"name\": \"Casual leave\",\n      \"isPaid\": true,\n      \"id\": \"6b2ca837951d50af9c102db0\"\n    },\n    \"startDate\": \"2027-02-01T00:00:00.000Z\",\n    \"endDate\": \"2027-02-02T00:00:00.000Z\",\n    \"days\": 2,\n    \"reason\": \"Family function\",\n    \"status\": \"APPROVED\",\n    \"decidedBy\": {\n      \"name\": \"Manoj Iyer\",\n      \"email\": \"manoj@acme.local\",\n      \"id\": \"6b2ca837951d50af9c102dd3\"\n    },\n    \"decidedAt\": \"2026-12-24T05:06:04.700Z\",\n    \"decisionNote\": \"Enjoy!\",\n    \"createdBy\": \"6b2ca837951d50af9c102dd6\",\n    \"updatedBy\": \"6b2ca837951d50af9c102dd3\",\n    \"createdAt\": \"2026-12-24T05:06:04.667Z\",\n    \"updatedAt\": \"2026-12-24T05:06:04.700Z\",\n    \"id\": \"6b2ca83c2170f581b4974107\"\n  }\n}"
+            },
+            {
+              "name": "403 Employees cannot approve",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/leave/requests/{{leaveRequestId}}/approve",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "leave",
+                    "requests",
+                    "{{leaveRequestId}}",
+                    "approve"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{employeeToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"error\": {\n    \"code\": \"FORBIDDEN\",\n    \"message\": \"You do not have permission to perform this action\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Apply for leave (to reject)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "try { const v = json.data.id; if (v !== undefined && v !== null) pm.collectionVariables.set(\"leaveRequestId2\", v); } catch (e) { console.warn(\"Could not set leaveRequestId2\", e); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/leave/requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "leave",
+                "requests"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{employeeToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leaveTypeId\": \"{{casualLeaveTypeId}}\",\n  \"startDate\": \"2027-02-03\",\n  \"endDate\": \"2027-02-03\",\n  \"reason\": \"Personal errand\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Auth: Employee (`{{employeeToken}}`)."
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/leave/requests",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "leave",
+                    "requests"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{employeeToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"leaveTypeId\": \"{{casualLeaveTypeId}}\",\n  \"startDate\": \"2027-02-03\",\n  \"endDate\": \"2027-02-03\",\n  \"reason\": \"Personal errand\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"companyId\": \"6b2ca837951d50af9c102da1\",\n    \"employeeId\": {\n      \"code\": \"ACM003\",\n      \"firstName\": \"Esha\",\n      \"lastName\": \"Kapoor\",\n      \"email\": \"esha@acme.local\",\n      \"photoUrl\": null,\n      \"managerId\": \"6b2ca837951d50af9c102dc8\",\n      \"fullName\": \"Esha Kapoor\",\n      \"id\": \"6b2ca837951d50af9c102dca\"\n    },\n    \"leaveTypeId\": {\n      \"name\": \"Casual leave\",\n      \"isPaid\": true,\n      \"id\": \"6b2ca837951d50af9c102db0\"\n    },\n    \"startDate\": \"2027-02-03T00:00:00.000Z\",\n    \"endDate\": \"2027-02-03T00:00:00.000Z\",\n    \"days\": 1,\n    \"reason\": \"Personal errand\",\n    \"status\": \"PENDING\",\n    \"decidedBy\": null,\n    \"decidedAt\": null,\n    \"decisionNote\": null,\n    \"createdBy\": \"6b2ca837951d50af9c102dd6\",\n    \"updatedBy\": null,\n    \"createdAt\": \"2026-12-24T05:06:04.732Z\",\n    \"updatedAt\": \"2026-12-24T05:06:04.732Z\",\n    \"id\": \"6b2ca83c2170f581b4974124\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Reject leave",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/leave/requests/{{leaveRequestId2}}/reject",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "leave",
+                "requests",
+                "{{leaveRequestId2}}",
+                "reject"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hrToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Release week, please pick another day\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Auth: HR admin (`{{hrToken}}`)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/leave/requests/{{leaveRequestId2}}/reject",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "leave",
+                    "requests",
+                    "{{leaveRequestId2}}",
+                    "reject"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{hrToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"note\": \"Release week, please pick another day\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"companyId\": \"6b2ca837951d50af9c102da1\",\n    \"employeeId\": {\n      \"code\": \"ACM003\",\n      \"firstName\": \"Esha\",\n      \"lastName\": \"Kapoor\",\n      \"email\": \"esha@acme.local\",\n      \"photoUrl\": null,\n      \"managerId\": \"6b2ca837951d50af9c102dc8\",\n      \"fullName\": \"Esha Kapoor\",\n      \"id\": \"6b2ca837951d50af9c102dca\"\n    },\n    \"leaveTypeId\": {\n      \"name\": \"Casual leave\",\n      \"isPaid\": true,\n      \"id\": \"6b2ca837951d50af9c102db0\"\n    },\n    \"startDate\": \"2027-02-03T00:00:00.000Z\",\n    \"endDate\": \"2027-02-03T00:00:00.000Z\",\n    \"days\": 1,\n    \"reason\": \"Personal errand\",\n    \"status\": \"REJECTED\",\n    \"decidedBy\": {\n      \"name\": \"Hana Rao\",\n      \"email\": \"hana@acme.local\",\n      \"id\": \"6b2ca837951d50af9c102dd0\"\n    },\n    \"decidedAt\": \"2026-12-24T05:06:04.742Z\",\n    \"decisionNote\": \"Release week, please pick another day\",\n    \"createdBy\": \"6b2ca837951d50af9c102dd6\",\n    \"updatedBy\": \"6b2ca837951d50af9c102dd0\",\n    \"createdAt\": \"2026-12-24T05:06:04.732Z\",\n    \"updatedAt\": \"2026-12-24T05:06:04.742Z\",\n    \"id\": \"6b2ca83c2170f581b4974124\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Apply for leave (to cancel)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "try { const v = json.data.id; if (v !== undefined && v !== null) pm.collectionVariables.set(\"leaveRequestId3\", v); } catch (e) { console.warn(\"Could not set leaveRequestId3\", e); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/leave/requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "leave",
+                "requests"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{employeeToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leaveTypeId\": \"{{casualLeaveTypeId}}\",\n  \"startDate\": \"2027-02-04\",\n  \"endDate\": \"2027-02-04\",\n  \"reason\": \"Doctor appointment\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Auth: Employee (`{{employeeToken}}`)."
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/leave/requests",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "leave",
+                    "requests"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{employeeToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"leaveTypeId\": \"{{casualLeaveTypeId}}\",\n  \"startDate\": \"2027-02-04\",\n  \"endDate\": \"2027-02-04\",\n  \"reason\": \"Doctor appointment\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"companyId\": \"6b2ca837951d50af9c102da1\",\n    \"employeeId\": {\n      \"code\": \"ACM003\",\n      \"firstName\": \"Esha\",\n      \"lastName\": \"Kapoor\",\n      \"email\": \"esha@acme.local\",\n      \"photoUrl\": null,\n      \"managerId\": \"6b2ca837951d50af9c102dc8\",\n      \"fullName\": \"Esha Kapoor\",\n      \"id\": \"6b2ca837951d50af9c102dca\"\n    },\n    \"leaveTypeId\": {\n      \"name\": \"Casual leave\",\n      \"isPaid\": true,\n      \"id\": \"6b2ca837951d50af9c102db0\"\n    },\n    \"startDate\": \"2027-02-04T00:00:00.000Z\",\n    \"endDate\": \"2027-02-04T00:00:00.000Z\",\n    \"days\": 1,\n    \"reason\": \"Doctor appointment\",\n    \"status\": \"PENDING\",\n    \"decidedBy\": null,\n    \"decidedAt\": null,\n    \"decisionNote\": null,\n    \"createdBy\": \"6b2ca837951d50af9c102dd6\",\n    \"updatedBy\": null,\n    \"createdAt\": \"2026-12-24T05:06:04.761Z\",\n    \"updatedAt\": \"2026-12-24T05:06:04.761Z\",\n    \"id\": \"6b2ca83c2170f581b4974136\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Cancel my leave request",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/leave/requests/{{leaveRequestId3}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "leave",
+                "requests",
+                "{{leaveRequestId3}}",
+                "cancel"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{employeeToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Auth: Employee (`{{employeeToken}}`)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/leave/requests/{{leaveRequestId3}}/cancel",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "leave",
+                    "requests",
+                    "{{leaveRequestId3}}",
+                    "cancel"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{employeeToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"companyId\": \"6b2ca837951d50af9c102da1\",\n    \"employeeId\": {\n      \"code\": \"ACM003\",\n      \"firstName\": \"Esha\",\n      \"lastName\": \"Kapoor\",\n      \"email\": \"esha@acme.local\",\n      \"photoUrl\": null,\n      \"managerId\": \"6b2ca837951d50af9c102dc8\",\n      \"fullName\": \"Esha Kapoor\",\n      \"id\": \"6b2ca837951d50af9c102dca\"\n    },\n    \"leaveTypeId\": {\n      \"name\": \"Casual leave\",\n      \"isPaid\": true,\n      \"id\": \"6b2ca837951d50af9c102db0\"\n    },\n    \"startDate\": \"2027-02-04T00:00:00.000Z\",\n    \"endDate\": \"2027-02-04T00:00:00.000Z\",\n    \"days\": 1,\n    \"reason\": \"Doctor appointment\",\n    \"status\": \"CANCELLED\",\n    \"decidedBy\": null,\n    \"decidedAt\": null,\n    \"decisionNote\": null,\n    \"createdBy\": \"6b2ca837951d50af9c102dd6\",\n    \"updatedBy\": \"6b2ca837951d50af9c102dd6\",\n    \"createdAt\": \"2026-12-24T05:06:04.761Z\",\n    \"updatedAt\": \"2026-12-24T05:06:04.767Z\",\n    \"id\": \"6b2ca83c2170f581b4974136\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "My leave requests",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/leave/requests?page=1&pageSize=20&sortBy=startDate&sortOrder=desc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "leave",
+                "requests"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "startDate"
+                },
+                {
+                  "key": "sortOrder",
+                  "value": "desc"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{employeeToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Auth: Employee (`{{employeeToken}}`)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/leave/requests?page=1&pageSize=20&sortBy=startDate&sortOrder=desc",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "leave",
+                    "requests"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "pageSize",
+                      "value": "20"
+                    },
+                    {
+                      "key": "sortBy",
+                      "value": "startDate"
+                    },
+                    {
+                      "key": "sortOrder",
+                      "value": "desc"
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{employeeToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"companyId\": \"6b2ca837951d50af9c102da1\",\n      \"employeeId\": {\n        \"code\": \"ACM003\",\n        \"firstName\": \"Esha\",\n        \"lastName\": \"Kapoor\",\n        \"email\": \"esha@acme.local\",\n        \"photoUrl\": null,\n        \"managerId\": \"6b2ca837951d50af9c102dc8\",\n        \"fullName\": \"Esha Kapoor\",\n        \"id\": \"6b2ca837951d50af9c102dca\"\n      },\n      \"leaveTypeId\": {\n        \"name\": \"Casual leave\",\n        \"isPaid\": true,\n        \"id\": \"6b2ca837951d50af9c102db0\"\n      },\n      \"startDate\": \"2027-02-04T00:00:00.000Z\",\n      \"endDate\": \"2027-02-04T00:00:00.000Z\",\n      \"days\": 1,\n      \"reason\": \"Doctor appointment\",\n      \"status\": \"CANCELLED\",\n      \"decidedBy\": null,\n      \"decidedAt\": null,\n      \"decisionNote\": null,\n      \"createdBy\": \"6b2ca837951d50af9c102dd6\",\n      \"updatedBy\": \"6b2ca837951d50af9c102dd6\",\n      \"createdAt\": \"2026-12-24T05:06:04.761Z\",\n      \"updatedAt\": \"2026-12-24T05:06:04.767Z\",\n      \"id\": \"6b2ca83c2170f581b4974136\"\n    },\n    {\n      \"companyId\": \"6b2ca837951d50af9c102da1\",\n      \"employeeId\": {\n        \"code\": \"ACM003\",\n        \"firstName\": \"Esha\",\n        \"lastName\": \"Kapoor\",\n        \"email\": \"esha@acme.local\",\n        \"photoUrl\": null,\n        \"managerId\": \"6b2ca837951d50af9c102dc8\",\n        \"fullName\": \"Esha Kapoor\",\n        \"id\": \"6b2ca837951d50af9c102dca\"\n      },\n      \"leaveTypeId\": {\n        \"name\": \"Casual leave\",\n        \"isPaid\": true,\n        \"id\": \"6b2ca837951d50af9c102db0\"\n      },\n      \"startDate\": \"2027-02-03T00:00:00.000Z\",\n      \"endDate\": \"2027-02-03T00:00:00.000Z\",\n      \"days\": 1,\n      \"reason\": \"Personal errand\",\n      \"status\": \"REJECTED\",\n      \"decidedBy\": {\n        \"name\": \"Hana Rao\",\n        \"email\": \"hana@acme.local\",\n        \"id\": \"6b2ca837951d50af9c102dd0\"\n      },\n      \"decidedAt\": \"2026-12-24T05:06:04.742Z\",\n      \"decisionNote\": \"Release week, please pick another day\",\n      \"createdBy\": \"6b2ca837951d50af9c102dd6\",\n      \"updatedBy\": \"6b2ca837951d50af9c102dd0\",\n      \"createdAt\": \"2026-12-24T05:06:04.732Z\",\n      \"updatedAt\": \"2026-12-24T05:06:04.742Z\",\n      \"id\": \"6b2ca83c2170f581b4974124\"\n    },\n    {\n      \"companyId\": \"6b2ca837951d50af9c102da1\",\n      \"employeeId\": {\n        \"code\": \"ACM003\",\n        \"firstName\": \"Esha\",\n        \"lastName\": \"Kapoor\",\n        \"email\": \"esha@acme.local\",\n        \"photoUrl\": null,\n        \"managerId\": \"6b2ca837951d50af9c102dc8\",\n        \"fullName\": \"Esha Kapoor\",\n        \"id\": \"6b2ca837951d50af9c102dca\"\n      },\n      \"leaveTypeId\": {\n        \"name\": \"Casual leave\",\n        \"isPaid\": true,\n        \"id\": \"6b2ca837951d50af9c102db0\"\n      },\n      \"startDate\": \"2027-02-01T00:00:00.000Z\",\n      \"endDate\": \"2027-02-02T00:00:00.000Z\",\n      \"days\": 2,\n      \"reason\": \"Family function\",\n      \"status\": \"APPROVED\",\n      \"decidedBy\": {\n        \"name\": \"Manoj Iyer\",\n        \"email\": \"manoj@acme.local\",\n        \"id\": \"6b2ca837951d50af9c102dd3\"\n      },\n      \"decidedAt\": \"2026-12-24T05:06:04.700Z\",\n      \"decisionNote\": \"Enjoy!\",\n      \"createdBy\": \"6b2ca837951d50af9c102dd6\",\n      \"updatedBy\": \"6b2ca837951d50af9c102dd3\",\n      \"createdAt\": \"2026-12-24T05:06:04.667Z\",\n      \"updatedAt\": \"2026-12-24T05:06:04.700Z\",\n      \"id\": \"6b2ca83c2170f581b4974107\"\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"pageSize\": 20,\n    \"total\": 3,\n    \"totalPages\": 1\n  }\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000"
+    },
+    {
+      "key": "password",
+      "value": "DemoPass123"
+    },
+    {
+      "key": "resetToken",
+      "value": ""
+    }
+  ]
+}

@@ -53,6 +53,7 @@ Demo accounts created by the seed (all share the printed password, or `SEED_PASS
 | `node scripts/smoke.mjs <baseUrl> <password>` | 95 end-to-end checks against a running, seeded API |
 
 - API docs: `http://localhost:4000/api/docs` (Swagger UI), raw spec at `/api/docs.json`.
+- Postman: import `backend/postman/HRMS.postman_collection.json` (all 118 endpoints, with recorded example responses) and `HRMS.local.postman_environment.json`. Run the *Auth* folder first; it stores the role tokens. One collection per API module is in `backend/postman/modules/`. Regenerate after API changes with `npm run postman`. It uses a throwaway `<db>_postman` database and fails if any route is missing.
 - Health: `GET /health` returns 200 when MongoDB is reachable, 503 otherwise.
 - Full stack in containers: `cd backend; docker compose up --build` (API on `PORT`, default 4000).
 

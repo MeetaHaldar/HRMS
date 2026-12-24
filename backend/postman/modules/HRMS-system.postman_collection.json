@@ -1,0 +1,101 @@
+{
+  "info": {
+    "name": "HRMS API · System",
+    "description": "Unauthenticated service endpoints.\n\nREST API of the HRMS backend. Every response uses the envelope `{ success, data, meta? }` or `{ success: false, error: { code, message, details? } }`.\n\n**Run order:** start with the *Auth* folder. Its login requests store `hrToken`, `managerToken`, `employeeToken` and `superAdminToken`. Requests that create records store their ids (for example `newEmployeeId`) for the requests after them, so *Run collection* works top to bottom.\n\n**Setup:** start the API (`npm run dev` in `backend/`), seed it (`npm run seed`), set `password` to the seed password and `baseUrl` if the API is not on `http://localhost:4000`.\n\nExamples are real responses recorded against freshly seeded data. Tokens are shortened and long arrays trimmed. Interactive docs: `{{baseUrl}}/api/docs`.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "System",
+      "description": "Unauthenticated service endpoints.",
+      "item": [
+        {
+          "name": "Health check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "200 when MongoDB is reachable, 503 otherwise.\n\nNo authentication."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/health",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "health"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"status\": \"ok\",\n    \"db\": \"up\",\n    \"uptime\": 3.4817198\n  }\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000"
+    },
+    {
+      "key": "password",
+      "value": "DemoPass123"
+    },
+    {
+      "key": "resetToken",
+      "value": ""
+    }
+  ]
+}

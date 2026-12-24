@@ -1,0 +1,1319 @@
+{
+  "info": {
+    "name": "HRMS API · Payroll",
+    "description": "REST API of the HRMS backend. Every response uses the envelope `{ success, data, meta? }` or `{ success: false, error: { code, message, details? } }`.\n\n**Run order:** start with the *Auth* folder. Its login requests store `hrToken`, `managerToken`, `employeeToken` and `superAdminToken`. Requests that create records store their ids (for example `newEmployeeId`) for the requests after them, so *Run collection* works top to bottom.\n\n**Setup:** start the API (`npm run dev` in `backend/`), seed it (`npm run seed`), set `password` to the seed password and `baseUrl` if the API is not on `http://localhost:4000`.\n\nExamples are real responses recorded against freshly seeded data. Tokens are shortened and long arrays trimmed. Interactive docs: `{{baseUrl}}/api/docs`.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "0. Sign in",
+      "description": "Run these first; they store the role tokens.",
+      "item": [
+        {
+          "name": "Login (super admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "try { const v = json.data.accessToken; if (v !== undefined && v !== null) pm.collectionVariables.set(\"superAdminToken\", v); } catch (e) { console.warn(\"Could not set superAdminToken\", e); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"superadmin@hrms.local\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "No authentication."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "login"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"superadmin@hrms.local\",\n  \"password\": \"{{password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"accessToken\": \"eyJhbGciOiJIUzI1…\",\n    \"refreshToken\": \"eyJhbGciOiJIUzI1…\",\n    \"tokenType\": \"Bearer\",\n    \"expiresIn\": \"15m\",\n    \"user\": {\n      \"email\": \"superadmin@hrms.local\",\n      \"createdAt\": \"2026-12-24T05:05:59.483Z\",\n      \"createdBy\": null,\n      \"isActive\": true,\n      \"lastLoginAt\": \"2026-12-24T05:06:00.820Z\",\n      \"name\": \"Platform Admin\",\n      \"passwordChangedAt\": null,\n      \"role\": \"SUPER_ADMIN\",\n      \"updatedAt\": \"2026-12-24T05:06:00.826Z\",\n      \"updatedBy\": null,\n      \"id\": \"6b2ca837bc143c68cdd7623c\",\n      \"companyId\": null,\n      \"employeeId\": null,\n      \"company\": null,\n      \"employee\": null\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login (HR admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "try { const v = json.data.accessToken; if (v !== undefined && v !== null) pm.collectionVariables.set(\"hrToken\", v); } catch (e) { console.warn(\"Could not set hrToken\", e); }",
+                  "try { const v = json.data.refreshToken; if (v !== undefined && v !== null) pm.collectionVariables.set(\"hrRefreshToken\", v); } catch (e) { console.warn(\"Could not set hrRefreshToken\", e); }",
+                  "try { const v = json.data.user.companyId; if (v !== undefined && v !== null) pm.collectionVariables.set(\"companyId\", v); } catch (e) { console.warn(\"Could not set companyId\", e); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"hana@acme.local\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "No authentication."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "login"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"hana@acme.local\",\n  \"password\": \"{{password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"accessToken\": \"eyJhbGciOiJIUzI1…\",\n    \"refreshToken\": \"eyJhbGciOiJIUzI1…\",\n    \"tokenType\": \"Bearer\",\n    \"expiresIn\": \"15m\",\n    \"user\": {\n      \"name\": \"Hana Rao\",\n      \"email\": \"hana@acme.local\",\n      \"role\": \"HR\",\n      \"isActive\": true,\n      \"lastLoginAt\": \"2026-12-24T05:06:01.184Z\",\n      \"passwordChangedAt\": null,\n      \"createdBy\": null,\n      \"updatedBy\": null,\n      \"createdAt\": \"2026-12-24T05:05:59.583Z\",\n      \"updatedAt\": \"2026-12-24T05:06:01.185Z\",\n      \"id\": \"6b2ca837951d50af9c102dd0\",\n      \"companyId\": \"6b2ca837951d50af9c102da1\",\n      \"employeeId\": \"6b2ca837951d50af9c102dc6\",\n      \"company\": {\n        \"name\": \"Acme Corp\",\n        \"subdomain\": \"acme\",\n        \"logoUrl\": null,\n        \"timezone\": \"Asia/Kolkata\",\n        \"id\": \"6b2ca837951d50af9c102da1\"\n      },\n      \"employee\": {\n        \"code\": \"ACM001\",\n        \"firstName\": \"Hana\",\n        \"lastName\": \"Rao\",\n        \"photoUrl\": null,\n        \"departmentId\": \"6b2ca837951d50af9c102da7\",\n        \"designationId\": \"6b2ca837951d50af9c102dac\",\n        \"managerId\": null,\n        \"fullName\": \"Hana Rao\",\n        \"id\": \"6b2ca837951d50af9c102dc6\"\n      }\n    }\n  }\n}"
+            },
+            {
+              "name": "400 Validation error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "login"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"not-an-email\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"error\": {\n    \"code\": \"VALIDATION_ERROR\",\n    \"message\": \"Request validation failed\",\n    \"details\": [\n      {\n        \"path\": \"email\",\n        \"message\": \"Invalid email address\"\n      },\n      {\n        \"path\": \"password\",\n        \"message\": \"Invalid input: expected string, received undefined\"\n      }\n    ]\n  }\n}"
+            },
+            {
+              "name": "401 Wrong password",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "login"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"hana@acme.local\",\n  \"password\": \"WrongPass1\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"error\": {\n    \"code\": \"UNAUTHORIZED\",\n    \"message\": \"Invalid email or password\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login (manager)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "try { const v = json.data.accessToken; if (v !== undefined && v !== null) pm.collectionVariables.set(\"managerToken\", v); } catch (e) { console.warn(\"Could not set managerToken\", e); }",
+                  "try { const v = json.data.user.employeeId; if (v !== undefined && v !== null) pm.collectionVariables.set(\"managerEmployeeId\", v); } catch (e) { console.warn(\"Could not set managerEmployeeId\", e); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"manoj@acme.local\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "No authentication."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "login"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"manoj@acme.local\",\n  \"password\": \"{{password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"accessToken\": \"eyJhbGciOiJIUzI1…\",\n    \"refreshToken\": \"eyJhbGciOiJIUzI1…\",\n    \"tokenType\": \"Bearer\",\n    \"expiresIn\": \"15m\",\n    \"user\": {\n      \"name\": \"Manoj Iyer\",\n      \"email\": \"manoj@acme.local\",\n      \"role\": \"MANAGER\",\n      \"isActive\": true,\n      \"lastLoginAt\": \"2026-12-24T05:06:01.837Z\",\n      \"passwordChangedAt\": null,\n      \"createdBy\": null,\n      \"updatedBy\": null,\n      \"createdAt\": \"2026-12-24T05:05:59.588Z\",\n      \"updatedAt\": \"2026-12-24T05:06:01.838Z\",\n      \"id\": \"6b2ca837951d50af9c102dd3\",\n      \"companyId\": \"6b2ca837951d50af9c102da1\",\n      \"employeeId\": \"6b2ca837951d50af9c102dc8\",\n      \"company\": {\n        \"name\": \"Acme Corp\",\n        \"subdomain\": \"acme\",\n        \"logoUrl\": null,\n        \"timezone\": \"Asia/Kolkata\",\n        \"id\": \"6b2ca837951d50af9c102da1\"\n      },\n      \"employee\": {\n        \"code\": \"ACM002\",\n        \"firstName\": \"Manoj\",\n        \"lastName\": \"Iyer\",\n        \"photoUrl\": null,\n        \"departmentId\": \"6b2ca837951d50af9c102da6\",\n        \"designationId\": \"6b2ca837951d50af9c102daa\",\n        \"managerId\": null,\n        \"fullName\": \"Manoj Iyer\",\n        \"id\": \"6b2ca837951d50af9c102dc8\"\n      }\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login (employee)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "try { const v = json.data.accessToken; if (v !== undefined && v !== null) pm.collectionVariables.set(\"employeeToken\", v); } catch (e) { console.warn(\"Could not set employeeToken\", e); }",
+                  "try { const v = json.data.user.employeeId; if (v !== undefined && v !== null) pm.collectionVariables.set(\"employeeEmployeeId\", v); } catch (e) { console.warn(\"Could not set employeeEmployeeId\", e); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"esha@acme.local\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "No authentication."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "login"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"esha@acme.local\",\n  \"password\": \"{{password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"accessToken\": \"eyJhbGciOiJIUzI1…\",\n    \"refreshToken\": \"eyJhbGciOiJIUzI1…\",\n    \"tokenType\": \"Bearer\",\n    \"expiresIn\": \"15m\",\n    \"user\": {\n      \"name\": \"Esha Kapoor\",\n      \"email\": \"esha@acme.local\",\n      \"role\": \"EMPLOYEE\",\n      \"isActive\": true,\n      \"lastLoginAt\": \"2026-12-24T05:06:02.110Z\",\n      \"passwordChangedAt\": null,\n      \"createdBy\": null,\n      \"updatedBy\": null,\n      \"createdAt\": \"2026-12-24T05:05:59.592Z\",\n      \"updatedAt\": \"2026-12-24T05:06:02.110Z\",\n      \"id\": \"6b2ca837951d50af9c102dd6\",\n      \"companyId\": \"6b2ca837951d50af9c102da1\",\n      \"employeeId\": \"6b2ca837951d50af9c102dca\",\n      \"company\": {\n        \"name\": \"Acme Corp\",\n        \"subdomain\": \"acme\",\n        \"logoUrl\": null,\n        \"timezone\": \"Asia/Kolkata\",\n        \"id\": \"6b2ca837951d50af9c102da1\"\n      },\n      \"employee\": {\n        \"code\": \"ACM003\",\n        \"firstName\": \"Esha\",\n        \"lastName\": \"Kapoor\",\n        \"photoUrl\": null,\n        \"departmentId\": \"6b2ca837951d50af9c102da6\",\n        \"designationId\": \"6b2ca837951d50af9c102dab\",\n        \"managerId\": \"6b2ca837951d50af9c102dc8\",\n        \"fullName\": \"Esha Kapoor\",\n        \"id\": \"6b2ca837951d50af9c102dca\"\n      }\n    }\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Payroll",
+      "item": [
+        {
+          "name": "Generate payslips",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/payroll/payslips/generate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "payroll",
+                "payslips",
+                "generate"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hrToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"month\": \"2026-11\",\n  \"regenerate\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Loss of pay is deducted for working days without attendance, approved WFH or paid leave.\n\nAuth: HR admin (`{{hrToken}}`)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/payroll/payslips/generate",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "payroll",
+                    "payslips",
+                    "generate"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{hrToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"month\": \"2026-11\",\n  \"regenerate\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"month\": \"2026-11\",\n    \"generated\": 5,\n    \"skipped\": []\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "List payslips (company)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/payroll/payslips?page=1&pageSize=20&sortBy=netPay&sortOrder=desc&month=2026-11",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "payroll",
+                "payslips"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "netPay"
+                },
+                {
+                  "key": "sortOrder",
+                  "value": "desc"
+                },
+                {
+                  "key": "month",
+                  "value": "2026-11"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hrToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Auth: HR admin (`{{hrToken}}`)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/payroll/payslips?page=1&pageSize=20&sortBy=netPay&sortOrder=desc&month=2026-11",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "payroll",
+                    "payslips"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "pageSize",
+                      "value": "20"
+                    },
+                    {
+                      "key": "sortBy",
+                      "value": "netPay"
+                    },
+                    {
+                      "key": "sortOrder",
+                      "value": "desc"
+                    },
+                    {
+                      "key": "month",
+                      "value": "2026-11"
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{hrToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"month\": 11,\n      \"companyId\": \"6b2ca837951d50af9c102da1\",\n      \"employeeId\": {\n        \"code\": \"ACM001\",\n        \"firstName\": \"Hana\",\n        \"lastName\": \"Rao\",\n        \"email\": \"hana@acme.local\",\n        \"joinDate\": \"2024-04-01T00:00:00.000Z\",\n        \"departmentId\": {\n          \"name\": \"People\",\n          \"id\": \"6b2ca837951d50af9c102da7\"\n        },\n        \"designationId\": {\n          \"name\": \"HR Executive\",\n          \"id\": \"6b2ca837951d50af9c102dac\"\n        },\n        \"fullName\": \"Hana Rao\",\n        \"id\": \"6b2ca837951d50af9c102dc6\"\n      },\n      \"year\": 2026,\n      \"annualCtc\": 900000,\n      \"benefits\": [],\n      \"createdAt\": \"2026-12-24T05:06:05.153Z\",\n      \"createdBy\": \"6b2ca837951d50af9c102dd0\",\n      \"daysInMonth\": 30,\n      \"deductions\": [\n        {\n          \"componentId\": \"6b2ca837951d50af9c102dc0\",\n          \"name\": \"Provident fund\",\n          \"amount\": 4500\n        }\n      ],\n      \"earnings\": [\n        {\n          \"componentId\": \"6b2ca837951d50af9c102dbe\",\n          \"name\": \"Basic\",\n          \"amount\": 37500\n        },\n        {\n          \"componentId\": \"6b2ca837951d50af9c102dbf\",\n          \"name\": \"House rent allowance\",\n          \"amount\": 15000\n        },\n        {\n          \"componentId\": null,\n          \"name\": \"Special allowance\",\n          \"amount\": 22500\n        }\n      ],\n      \"grossEarnings\": 75000,\n      \"lopDays\": 21,\n      \"lopDeduction\": 75000,\n      \"monthlyCtc\": 75000,\n      \"netPay\": 0,\n      \"reimbursements\": [],\n      \"status\": \"GENERATED\",\n      \"templateId\": \"6b2ca837951d50af9c102dc4\",\n      \"templateName\": \"Standard\",\n      \"totalDeductions\": 4500,\n      \"totalReimbursements\": 0,\n      \"updatedAt\": \"2026-12-24T05:06:05.153Z\",\n      \"updatedBy\": \"6b2ca837951d50af9c102dd0\",\n      \"id\": \"6b2ca83dbc143c68cdd76479\"\n    },\n    {\n      \"employeeId\": {\n        \"code\": \"ACM002\",\n        \"firstName\": \"Manoj\",\n        \"lastName\": \"Iyer\",\n        \"email\": \"manoj@acme.local\",\n        \"joinDate\": \"2024-04-01T00:00:00.000Z\",\n        \"departmentId\": {\n          \"name\": \"Engineering\",\n          \"id\": \"6b2ca837951d50af9c102da6\"\n        },\n        \"designationId\": {\n          \"name\": \"Engineering Manager\",\n          \"id\": \"6b2ca837951d50af9c102daa\"\n        },\n        \"fullName\": \"Manoj Iyer\",\n        \"id\": \"6b2ca837951d50af9c102dc8\"\n      },\n      \"companyId\": \"6b2ca837951d50af9c102da1\",\n      \"year\": 2026,\n      \"month\": 11,\n      \"annualCtc\": 900000,\n      \"benefits\": [],\n      \"createdAt\": \"2026-12-24T05:06:05.167Z\",\n      \"createdBy\": \"6b2ca837951d50af9c102dd0\",\n      \"daysInMonth\": 30,\n      \"deductions\": [\n        {\n          \"componentId\": \"6b2ca837951d50af9c102dc0\",\n          \"name\": \"Provident fund\",\n          \"amount\": 4500\n        }\n      ],\n      \"earnings\": [\n        {\n          \"componentId\": \"6b2ca837951d50af9c102dbe\",\n          \"name\": \"Basic\",\n          \"amount\": 37500\n        },\n        {\n          \"componentId\": \"6b2ca837951d50af9c102dbf\",\n          \"name\": \"House rent allowance\",\n          \"amount\": 15000\n        },\n        {\n          \"componentId\": null,\n          \"name\": \"Special allowance\",\n          \"amount\": 22500\n        }\n      ],\n      \"grossEarnings\": 75000,\n      \"lopDays\": 21,\n      \"lopDeduction\": 75000,\n      \"monthlyCtc\": 75000,\n      \"netPay\": 0,\n      \"reimbursements\": [],\n      \"status\": \"GENERATED\",\n      \"templateId\": \"6b2ca837951d50af9c102dc4\",\n      \"templateName\": \"Standard\",\n      \"totalDeductions\": 4500,\n      \"totalReimbursements\": 0,\n      \"updatedAt\": \"2026-12-24T05:06:05.167Z\",\n      \"updatedBy\": \"6b2ca837951d50af9c102dd0\",\n      \"id\": \"6b2ca83dbc143c68cdd76485\"\n    },\n    {\n      \"month\": 11,\n      \"companyId\": \"6b2ca837951d50af9c102da1\",\n      \"year\": 2026,\n      \"employeeId\": {\n        \"code\": \"ACM003\",\n        \"firstName\": \"Esha\",\n        \"lastName\": \"Kapoor\",\n        \"email\": \"esha@acme.local\",\n        \"joinDate\": \"2024-04-01T00:00:00.000Z\",\n        \"departmentId\": {\n          \"name\": \"Engineering\",\n          \"id\": \"6b2ca837951d50af9c102da6\"\n        },\n        \"designationId\": {\n          \"name\": \"Software Engineer\",\n          \"id\": \"6b2ca837951d50af9c102dab\"\n        },\n        \"fullName\": \"Esha Kapoor\",\n        \"id\": \"6b2ca837951d50af9c102dca\"\n      },\n      \"annualCtc\": 900000,\n      \"benefits\": [],\n      \"createdAt\": \"2026-12-24T05:06:05.186Z\",\n      \"createdBy\": \"6b2ca837951d50af9c102dd0\",\n      \"daysInMonth\": 30,\n      \"deductions\": [\n        {\n          \"componentId\": \"6b2ca837951d50af9c102dc0\",\n          \"name\": \"Provident fund\",\n          \"amount\": 4500\n        }\n      ],\n      \"earnings\": [\n        {\n          \"componentId\": \"6b2ca837951d50af9c102dbe\",\n          \"name\": \"Basic\",\n          \"amount\": 37500\n        },\n        {\n          \"componentId\": \"6b2ca837951d50af9c102dbf\",\n          \"name\": \"House rent allowance\",\n          \"amount\": 15000\n        },\n        {\n          \"componentId\": null,\n          \"name\": \"Special allowance\",\n          \"amount\": 22500\n        }\n      ],\n      \"grossEarnings\": 75000,\n      \"lopDays\": 20,\n      \"lopDeduction\": 71428.57,\n      \"monthlyCtc\": 75000,\n      \"netPay\": 0,\n      \"reimbursements\": [],\n      \"status\": \"GENERATED\",\n      \"templateId\": \"6b2ca837951d50af9c102dc4\",\n      \"templateName\": \"Standard\",\n      \"totalDeductions\": 4500,\n      \"totalReimbursements\": 0,\n      \"updatedAt\": \"2026-12-24T05:06:05.186Z\",\n      \"updatedBy\": \"6b2ca837951d50af9c102dd0\",\n      \"id\": \"6b2ca83dbc143c68cdd76491\"\n    },\n    {\n      \"month\": 11,\n      \"companyId\": \"6b2ca837951d50af9c102da1\",\n      \"year\": 2026,\n      \"employeeId\": {\n        \"code\": \"ACM005\",\n        \"firstName\": \"Priya\",\n        \"lastName\": \"Nair\",\n        \"email\": \"priya@acme.local\",\n        \"joinDate\": \"2024-04-01T00:00:00.000Z\",\n        \"departmentId\": {\n          \"name\": \"Engineering\",\n          \"id\": \"6b2ca837951d50af9c102da6\"\n        },\n        \"designationId\": {\n          \"name\": \"Software Engineer\",\n          \"id\": \"6b2ca837951d50af9c102dab\"\n        },\n        \"fullName\": \"Priya Nair\",\n        \"id\": \"6b2ca837951d50af9c102dcc\"\n      },\n      \"annualCtc\": 900000,\n      \"benefits\": [],\n      \"createdAt\": \"2026-12-24T05:06:05.197Z\",\n      \"createdBy\": \"6b2ca837951d50af9c102dd0\",\n      \"daysInMonth\": 30,\n      \"deductions\": [\n        {\n          \"componentId\": \"6b2ca837951d50af9c102dc0\",\n          \"name\": \"Provident fund\",\n          \"amount\": 4500\n        }\n      ],\n      \"earnings\": [\n        {\n          \"componentId\": \"6b2ca837951d50af9c102dbe\",\n          \"name\": \"Basic\",\n          \"amount\": 37500\n        },\n        {\n          \"componentId\": \"6b2ca837951d50af9c102dbf\",\n          \"name\": \"House rent allowance\",\n          \"amount\": 15000\n        },\n        {\n          \"componentId\": null,\n          \"name\": \"Special allowance\",\n          \"amount\": 22500\n        }\n      ],\n      \"grossEarnings\": 75000,\n      \"lopDays\": 21,\n      \"lopDeduction\": 75000,\n      \"monthlyCtc\": 75000,\n      \"netPay\": 0,\n      \"reimbursements\": [],\n      \"status\": \"GENERATED\",\n      \"templateId\": \"6b2ca837951d50af9c102dc4\",\n      \"templateName\": \"Standard\",\n      \"totalDeductions\": 4500,\n      \"totalReimbursements\": 0,\n      \"updatedAt\": \"2026-12-24T05:06:05.197Z\",\n      \"updatedBy\": \"6b2ca837951d50af9c102dd0\",\n      \"id\": \"6b2ca83dbc143c68cdd7649d\"\n    },\n    {\n      \"month\": 11,\n      \"companyId\": \"6b2ca837951d50af9c102da1\",\n      \"year\": 2026,\n      \"employeeId\": {\n        \"code\": \"ACM004\",\n        \"firstName\": \"Dev\",\n        \"lastName\": \"Shah\",\n        \"email\": \"dev@acme.local\",\n        \"joinDate\": \"2024-04-01T00:00:00.000Z\",\n        \"departmentId\": {\n          \"name\": \"Engineering\",\n          \"id\": \"6b2ca837951d50af9c102da6\"\n        },\n        \"designationId\": {\n          \"name\": \"Software Engineer\",\n          \"id\": \"6b2ca837951d50af9c102dab\"\n        },\n        \"fullName\": \"Dev Shah\",\n        \"id\": \"6b2ca837951d50af9c102dcb\"\n      },\n      \"annualCtc\": 900000,\n      \"benefits\": [],\n      \"createdAt\": \"2026-12-24T05:06:05.209Z\",\n      \"createdBy\": \"6b2ca837951d50af9c102dd0\",\n      \"daysInMonth\": 30,\n      \"deductions\": [\n        {\n          \"componentId\": \"6b2ca837951d50af9c102dc0\",\n          \"name\": \"Provident fund\",\n          \"amount\": 4500\n        }\n      ],\n      \"earnings\": [\n        {\n          \"componentId\": \"6b2ca837951d50af9c102dbe\",\n          \"name\": \"Basic\",\n          \"amount\": 37500\n        },\n        {\n          \"componentId\": \"6b2ca837951d50af9c102dbf\",\n          \"name\": \"House rent allowance\",\n          \"amount\": 15000\n        },\n        {\n          \"componentId\": null,\n          \"name\": \"Special allowance\",\n          \"amount\": 22500\n        }\n      ],\n      \"grossEarnings\": 75000,\n      \"lopDays\": 21,\n      \"lopDeduction\": 75000,\n      \"monthlyCtc\": 75000,\n      \"netPay\": 0,\n      \"reimbursements\": [],\n      \"status\": \"GENERATED\",\n      \"templateId\": \"6b2ca837951d50af9c102dc4\",\n      \"templateName\": \"Standard\",\n      \"totalDeductions\": 4500,\n      \"totalReimbursements\": 0,\n      \"updatedAt\": \"2026-12-24T05:06:05.209Z\",\n      \"updatedBy\": \"6b2ca837951d50af9c102dd0\",\n      \"id\": \"6b2ca83dbc143c68cdd764a9\"\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"pageSize\": 20,\n    \"total\": 5,\n    \"totalPages\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "My payslips",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "try { const v = json.data[0].id; if (v !== undefined && v !== null) pm.collectionVariables.set(\"payslipId\", v); } catch (e) { console.warn(\"Could not set payslipId\", e); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/payroll/payslips?page=1&pageSize=20&sortBy=year&sortOrder=desc&year=2026",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "payroll",
+                "payslips"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "year"
+                },
+                {
+                  "key": "sortOrder",
+                  "value": "desc"
+                },
+                {
+                  "key": "year",
+                  "value": "2026"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{employeeToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Auth: Employee (`{{employeeToken}}`)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/payroll/payslips?page=1&pageSize=20&sortBy=year&sortOrder=desc&year=2026",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "payroll",
+                    "payslips"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "pageSize",
+                      "value": "20"
+                    },
+                    {
+                      "key": "sortBy",
+                      "value": "year"
+                    },
+                    {
+                      "key": "sortOrder",
+                      "value": "desc"
+                    },
+                    {
+                      "key": "year",
+                      "value": "2026"
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{employeeToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"month\": 11,\n      \"companyId\": \"6b2ca837951d50af9c102da1\",\n      \"year\": 2026,\n      \"employeeId\": {\n        \"code\": \"ACM003\",\n        \"firstName\": \"Esha\",\n        \"lastName\": \"Kapoor\",\n        \"email\": \"esha@acme.local\",\n        \"joinDate\": \"2024-04-01T00:00:00.000Z\",\n        \"departmentId\": {\n          \"name\": \"Engineering\",\n          \"id\": \"6b2ca837951d50af9c102da6\"\n        },\n        \"designationId\": {\n          \"name\": \"Software Engineer\",\n          \"id\": \"6b2ca837951d50af9c102dab\"\n        },\n        \"fullName\": \"Esha Kapoor\",\n        \"id\": \"6b2ca837951d50af9c102dca\"\n      },\n      \"annualCtc\": 900000,\n      \"benefits\": [],\n      \"createdAt\": \"2026-12-24T05:06:05.186Z\",\n      \"createdBy\": \"6b2ca837951d50af9c102dd0\",\n      \"daysInMonth\": 30,\n      \"deductions\": [\n        {\n          \"componentId\": \"6b2ca837951d50af9c102dc0\",\n          \"name\": \"Provident fund\",\n          \"amount\": 4500\n        }\n      ],\n      \"earnings\": [\n        {\n          \"componentId\": \"6b2ca837951d50af9c102dbe\",\n          \"name\": \"Basic\",\n          \"amount\": 37500\n        },\n        {\n          \"componentId\": \"6b2ca837951d50af9c102dbf\",\n          \"name\": \"House rent allowance\",\n          \"amount\": 15000\n        },\n        {\n          \"componentId\": null,\n          \"name\": \"Special allowance\",\n          \"amount\": 22500\n        }\n      ],\n      \"grossEarnings\": 75000,\n      \"lopDays\": 20,\n      \"lopDeduction\": 71428.57,\n      \"monthlyCtc\": 75000,\n      \"netPay\": 0,\n      \"reimbursements\": [],\n      \"status\": \"GENERATED\",\n      \"templateId\": \"6b2ca837951d50af9c102dc4\",\n      \"templateName\": \"Standard\",\n      \"totalDeductions\": 4500,\n      \"totalReimbursements\": 0,\n      \"updatedAt\": \"2026-12-24T05:06:05.186Z\",\n      \"updatedBy\": \"6b2ca837951d50af9c102dd0\",\n      \"id\": \"6b2ca83dbc143c68cdd76491\"\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"pageSize\": 20,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get payslip",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/payroll/payslips/{{payslipId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "payroll",
+                "payslips",
+                "{{payslipId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{employeeToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Auth: Employee (`{{employeeToken}}`)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/payroll/payslips/{{payslipId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "payroll",
+                    "payslips",
+                    "{{payslipId}}"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{employeeToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"month\": 11,\n    \"companyId\": \"6b2ca837951d50af9c102da1\",\n    \"year\": 2026,\n    \"employeeId\": {\n      \"code\": \"ACM003\",\n      \"firstName\": \"Esha\",\n      \"lastName\": \"Kapoor\",\n      \"email\": \"esha@acme.local\",\n      \"joinDate\": \"2024-04-01T00:00:00.000Z\",\n      \"departmentId\": {\n        \"name\": \"Engineering\",\n        \"id\": \"6b2ca837951d50af9c102da6\"\n      },\n      \"designationId\": {\n        \"name\": \"Software Engineer\",\n        \"id\": \"6b2ca837951d50af9c102dab\"\n      },\n      \"fullName\": \"Esha Kapoor\",\n      \"id\": \"6b2ca837951d50af9c102dca\"\n    },\n    \"annualCtc\": 900000,\n    \"benefits\": [],\n    \"createdAt\": \"2026-12-24T05:06:05.186Z\",\n    \"createdBy\": \"6b2ca837951d50af9c102dd0\",\n    \"daysInMonth\": 30,\n    \"deductions\": [\n      {\n        \"componentId\": \"6b2ca837951d50af9c102dc0\",\n        \"name\": \"Provident fund\",\n        \"amount\": 4500\n      }\n    ],\n    \"earnings\": [\n      {\n        \"componentId\": \"6b2ca837951d50af9c102dbe\",\n        \"name\": \"Basic\",\n        \"amount\": 37500\n      },\n      {\n        \"componentId\": \"6b2ca837951d50af9c102dbf\",\n        \"name\": \"House rent allowance\",\n        \"amount\": 15000\n      },\n      {\n        \"componentId\": null,\n        \"name\": \"Special allowance\",\n        \"amount\": 22500\n      }\n    ],\n    \"grossEarnings\": 75000,\n    \"lopDays\": 20,\n    \"lopDeduction\": 71428.57,\n    \"monthlyCtc\": 75000,\n    \"netPay\": 0,\n    \"reimbursements\": [],\n    \"status\": \"GENERATED\",\n    \"templateId\": \"6b2ca837951d50af9c102dc4\",\n    \"templateName\": \"Standard\",\n    \"totalDeductions\": 4500,\n    \"totalReimbursements\": 0,\n    \"updatedAt\": \"2026-12-24T05:06:05.186Z\",\n    \"updatedBy\": \"6b2ca837951d50af9c102dd0\",\n    \"id\": \"6b2ca83dbc143c68cdd76491\",\n    \"company\": {\n      \"name\": \"Acme Corp\",\n      \"email\": \"hello@acme.local\",\n      \"phone\": \"+91 20 5555 0100\",\n      \"address\": null,\n      \"city\": \"Pune\",\n      \"country\": \"IN\",\n      \"logoUrl\": null,\n      \"id\": \"6b2ca837951d50af9c102da1\"\n    }\n  }\n}"
+            },
+            {
+              "name": "403 Managers cannot see reports' payslips",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/payroll/payslips/{{payslipId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "payroll",
+                    "payslips",
+                    "{{payslipId}}"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{managerToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"error\": {\n    \"code\": \"FORBIDDEN\",\n    \"message\": \"You do not have permission to perform this action\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Payroll summary for a year",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/payroll/summary?year=2026",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "payroll",
+                "summary"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hrToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Auth: HR admin (`{{hrToken}}`)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/payroll/summary?year=2026",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "payroll",
+                    "summary"
+                  ],
+                  "query": [
+                    {
+                      "key": "year",
+                      "value": "2026"
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{hrToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"month\": 1,\n      \"gross\": 0,\n      \"net\": 0,\n      \"deductions\": 0,\n      \"payslips\": 0\n    },\n    {\n      \"month\": 2,\n      \"gross\": 0,\n      \"net\": 0,\n      \"deductions\": 0,\n      \"payslips\": 0\n    },\n    {\n      \"month\": 3,\n      \"gross\": 0,\n      \"net\": 0,\n      \"deductions\": 0,\n      \"payslips\": 0\n    },\n    {\n      \"month\": 4,\n      \"gross\": 0,\n      \"net\": 0,\n      \"deductions\": 0,\n      \"payslips\": 0\n    },\n    {\n      \"month\": 5,\n      \"gross\": 0,\n      \"net\": 0,\n      \"deductions\": 0,\n      \"payslips\": 0\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Mark month as paid",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/payroll/payslips/mark-paid",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "payroll",
+                "payslips",
+                "mark-paid"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hrToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"month\": \"2026-11\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Auth: HR admin (`{{hrToken}}`)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/payroll/payslips/mark-paid",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "payroll",
+                    "payslips",
+                    "mark-paid"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{hrToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"month\": \"2026-11\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"updated\": 5\n  }\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000"
+    },
+    {
+      "key": "password",
+      "value": "DemoPass123"
+    },
+    {
+      "key": "resetToken",
+      "value": ""
+    }
+  ]
+}

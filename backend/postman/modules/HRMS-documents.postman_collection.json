@@ -1,0 +1,2207 @@
+{
+  "info": {
+    "name": "HRMS API · Documents",
+    "description": "Documents store metadata and a link; upload the file to your own storage first.\n\nREST API of the HRMS backend. Every response uses the envelope `{ success, data, meta? }` or `{ success: false, error: { code, message, details? } }`.\n\n**Run order:** start with the *Auth* folder. Its login requests store `hrToken`, `managerToken`, `employeeToken` and `superAdminToken`. Requests that create records store their ids (for example `newEmployeeId`) for the requests after them, so *Run collection* works top to bottom.\n\n**Setup:** start the API (`npm run dev` in `backend/`), seed it (`npm run seed`), set `password` to the seed password and `baseUrl` if the API is not on `http://localhost:4000`.\n\nExamples are real responses recorded against freshly seeded data. Tokens are shortened and long arrays trimmed. Interactive docs: `{{baseUrl}}/api/docs`.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "0. Sign in",
+      "description": "Run these first; they store the role tokens.",
+      "item": [
+        {
+          "name": "Login (super admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "try { const v = json.data.accessToken; if (v !== undefined && v !== null) pm.collectionVariables.set(\"superAdminToken\", v); } catch (e) { console.warn(\"Could not set superAdminToken\", e); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"superadmin@hrms.local\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "No authentication."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "login"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"superadmin@hrms.local\",\n  \"password\": \"{{password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"accessToken\": \"eyJhbGciOiJIUzI1…\",\n    \"refreshToken\": \"eyJhbGciOiJIUzI1…\",\n    \"tokenType\": \"Bearer\",\n    \"expiresIn\": \"15m\",\n    \"user\": {\n      \"email\": \"superadmin@hrms.local\",\n      \"createdAt\": \"2026-12-24T05:05:59.483Z\",\n      \"createdBy\": null,\n      \"isActive\": true,\n      \"lastLoginAt\": \"2026-12-24T05:06:00.820Z\",\n      \"name\": \"Platform Admin\",\n      \"passwordChangedAt\": null,\n      \"role\": \"SUPER_ADMIN\",\n      \"updatedAt\": \"2026-12-24T05:06:00.826Z\",\n      \"updatedBy\": null,\n      \"id\": \"6b2ca837bc143c68cdd7623c\",\n      \"companyId\": null,\n      \"employeeId\": null,\n      \"company\": null,\n      \"employee\": null\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login (HR admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "try { const v = json.data.accessToken; if (v !== undefined && v !== null) pm.collectionVariables.set(\"hrToken\", v); } catch (e) { console.warn(\"Could not set hrToken\", e); }",
+                  "try { const v = json.data.refreshToken; if (v !== undefined && v !== null) pm.collectionVariables.set(\"hrRefreshToken\", v); } catch (e) { console.warn(\"Could not set hrRefreshToken\", e); }",
+                  "try { const v = json.data.user.companyId; if (v !== undefined && v !== null) pm.collectionVariables.set(\"companyId\", v); } catch (e) { console.warn(\"Could not set companyId\", e); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"hana@acme.local\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "No authentication."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "login"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"hana@acme.local\",\n  \"password\": \"{{password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"accessToken\": \"eyJhbGciOiJIUzI1…\",\n    \"refreshToken\": \"eyJhbGciOiJIUzI1…\",\n    \"tokenType\": \"Bearer\",\n    \"expiresIn\": \"15m\",\n    \"user\": {\n      \"name\": \"Hana Rao\",\n      \"email\": \"hana@acme.local\",\n      \"role\": \"HR\",\n      \"isActive\": true,\n      \"lastLoginAt\": \"2026-12-24T05:06:01.184Z\",\n      \"passwordChangedAt\": null,\n      \"createdBy\": null,\n      \"updatedBy\": null,\n      \"createdAt\": \"2026-12-24T05:05:59.583Z\",\n      \"updatedAt\": \"2026-12-24T05:06:01.185Z\",\n      \"id\": \"6b2ca837951d50af9c102dd0\",\n      \"companyId\": \"6b2ca837951d50af9c102da1\",\n      \"employeeId\": \"6b2ca837951d50af9c102dc6\",\n      \"company\": {\n        \"name\": \"Acme Corp\",\n        \"subdomain\": \"acme\",\n        \"logoUrl\": null,\n        \"timezone\": \"Asia/Kolkata\",\n        \"id\": \"6b2ca837951d50af9c102da1\"\n      },\n      \"employee\": {\n        \"code\": \"ACM001\",\n        \"firstName\": \"Hana\",\n        \"lastName\": \"Rao\",\n        \"photoUrl\": null,\n        \"departmentId\": \"6b2ca837951d50af9c102da7\",\n        \"designationId\": \"6b2ca837951d50af9c102dac\",\n        \"managerId\": null,\n        \"fullName\": \"Hana Rao\",\n        \"id\": \"6b2ca837951d50af9c102dc6\"\n      }\n    }\n  }\n}"
+            },
+            {
+              "name": "400 Validation error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "login"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"not-an-email\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"error\": {\n    \"code\": \"VALIDATION_ERROR\",\n    \"message\": \"Request validation failed\",\n    \"details\": [\n      {\n        \"path\": \"email\",\n        \"message\": \"Invalid email address\"\n      },\n      {\n        \"path\": \"password\",\n        \"message\": \"Invalid input: expected string, received undefined\"\n      }\n    ]\n  }\n}"
+            },
+            {
+              "name": "401 Wrong password",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "login"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"hana@acme.local\",\n  \"password\": \"WrongPass1\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"error\": {\n    \"code\": \"UNAUTHORIZED\",\n    \"message\": \"Invalid email or password\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login (manager)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "try { const v = json.data.accessToken; if (v !== undefined && v !== null) pm.collectionVariables.set(\"managerToken\", v); } catch (e) { console.warn(\"Could not set managerToken\", e); }",
+                  "try { const v = json.data.user.employeeId; if (v !== undefined && v !== null) pm.collectionVariables.set(\"managerEmployeeId\", v); } catch (e) { console.warn(\"Could not set managerEmployeeId\", e); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"manoj@acme.local\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "No authentication."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "login"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"manoj@acme.local\",\n  \"password\": \"{{password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"accessToken\": \"eyJhbGciOiJIUzI1…\",\n    \"refreshToken\": \"eyJhbGciOiJIUzI1…\",\n    \"tokenType\": \"Bearer\",\n    \"expiresIn\": \"15m\",\n    \"user\": {\n      \"name\": \"Manoj Iyer\",\n      \"email\": \"manoj@acme.local\",\n      \"role\": \"MANAGER\",\n      \"isActive\": true,\n      \"lastLoginAt\": \"2026-12-24T05:06:01.837Z\",\n      \"passwordChangedAt\": null,\n      \"createdBy\": null,\n      \"updatedBy\": null,\n      \"createdAt\": \"2026-12-24T05:05:59.588Z\",\n      \"updatedAt\": \"2026-12-24T05:06:01.838Z\",\n      \"id\": \"6b2ca837951d50af9c102dd3\",\n      \"companyId\": \"6b2ca837951d50af9c102da1\",\n      \"employeeId\": \"6b2ca837951d50af9c102dc8\",\n      \"company\": {\n        \"name\": \"Acme Corp\",\n        \"subdomain\": \"acme\",\n        \"logoUrl\": null,\n        \"timezone\": \"Asia/Kolkata\",\n        \"id\": \"6b2ca837951d50af9c102da1\"\n      },\n      \"employee\": {\n        \"code\": \"ACM002\",\n        \"firstName\": \"Manoj\",\n        \"lastName\": \"Iyer\",\n        \"photoUrl\": null,\n        \"departmentId\": \"6b2ca837951d50af9c102da6\",\n        \"designationId\": \"6b2ca837951d50af9c102daa\",\n        \"managerId\": null,\n        \"fullName\": \"Manoj Iyer\",\n        \"id\": \"6b2ca837951d50af9c102dc8\"\n      }\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login (employee)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "try { const v = json.data.accessToken; if (v !== undefined && v !== null) pm.collectionVariables.set(\"employeeToken\", v); } catch (e) { console.warn(\"Could not set employeeToken\", e); }",
+                  "try { const v = json.data.user.employeeId; if (v !== undefined && v !== null) pm.collectionVariables.set(\"employeeEmployeeId\", v); } catch (e) { console.warn(\"Could not set employeeEmployeeId\", e); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"esha@acme.local\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "No authentication."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "login"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"esha@acme.local\",\n  \"password\": \"{{password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"accessToken\": \"eyJhbGciOiJIUzI1…\",\n    \"refreshToken\": \"eyJhbGciOiJIUzI1…\",\n    \"tokenType\": \"Bearer\",\n    \"expiresIn\": \"15m\",\n    \"user\": {\n      \"name\": \"Esha Kapoor\",\n      \"email\": \"esha@acme.local\",\n      \"role\": \"EMPLOYEE\",\n      \"isActive\": true,\n      \"lastLoginAt\": \"2026-12-24T05:06:02.110Z\",\n      \"passwordChangedAt\": null,\n      \"createdBy\": null,\n      \"updatedBy\": null,\n      \"createdAt\": \"2026-12-24T05:05:59.592Z\",\n      \"updatedAt\": \"2026-12-24T05:06:02.110Z\",\n      \"id\": \"6b2ca837951d50af9c102dd6\",\n      \"companyId\": \"6b2ca837951d50af9c102da1\",\n      \"employeeId\": \"6b2ca837951d50af9c102dca\",\n      \"company\": {\n        \"name\": \"Acme Corp\",\n        \"subdomain\": \"acme\",\n        \"logoUrl\": null,\n        \"timezone\": \"Asia/Kolkata\",\n        \"id\": \"6b2ca837951d50af9c102da1\"\n      },\n      \"employee\": {\n        \"code\": \"ACM003\",\n        \"firstName\": \"Esha\",\n        \"lastName\": \"Kapoor\",\n        \"photoUrl\": null,\n        \"departmentId\": \"6b2ca837951d50af9c102da6\",\n        \"designationId\": \"6b2ca837951d50af9c102dab\",\n        \"managerId\": \"6b2ca837951d50af9c102dc8\",\n        \"fullName\": \"Esha Kapoor\",\n        \"id\": \"6b2ca837951d50af9c102dca\"\n      }\n    }\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Documents",
+      "description": "Documents store metadata and a link; upload the file to your own storage first.",
+      "item": [
+        {
+          "name": "Create organisation folder",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "try { const v = json.data.id; if (v !== undefined && v !== null) pm.collectionVariables.set(\"folderId\", v); } catch (e) { console.warn(\"Could not set folderId\", e); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/documents/folders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "documents",
+                "folders"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hrToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Policies\",\n  \"description\": \"Company-wide policies\",\n  \"scope\": \"ORG\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Auth: HR admin (`{{hrToken}}`)."
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/documents/folders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "documents",
+                    "folders"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{hrToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Policies\",\n  \"description\": \"Company-wide policies\",\n  \"scope\": \"ORG\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"companyId\": \"6b2ca837951d50af9c102da1\",\n    \"name\": \"Policies\",\n    \"description\": \"Company-wide policies\",\n    \"scope\": \"ORG\",\n    \"employeeId\": null,\n    \"deletedAt\": null,\n    \"createdBy\": \"6b2ca837951d50af9c102dd0\",\n    \"updatedBy\": null,\n    \"createdAt\": \"2026-12-24T05:06:05.278Z\",\n    \"updatedAt\": \"2026-12-24T05:06:05.278Z\",\n    \"id\": \"6b2ca83d2170f581b497421a\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create employee folder",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "try { const v = json.data.id; if (v !== undefined && v !== null) pm.collectionVariables.set(\"employeeFolderId\", v); } catch (e) { console.warn(\"Could not set employeeFolderId\", e); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/documents/folders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "documents",
+                "folders"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hrToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Esha - personal documents\",\n  \"scope\": \"EMPLOYEE\",\n  \"employeeId\": \"{{employeeEmployeeId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Auth: HR admin (`{{hrToken}}`)."
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/documents/folders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "documents",
+                    "folders"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{hrToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Esha - personal documents\",\n  \"scope\": \"EMPLOYEE\",\n  \"employeeId\": \"{{employeeEmployeeId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"companyId\": \"6b2ca837951d50af9c102da1\",\n    \"name\": \"Esha - personal documents\",\n    \"description\": \"\",\n    \"scope\": \"EMPLOYEE\",\n    \"employeeId\": \"6b2ca837951d50af9c102dca\",\n    \"deletedAt\": null,\n    \"createdBy\": \"6b2ca837951d50af9c102dd0\",\n    \"updatedBy\": null,\n    \"createdAt\": \"2026-12-24T05:06:05.284Z\",\n    \"updatedAt\": \"2026-12-24T05:06:05.284Z\",\n    \"id\": \"6b2ca83d2170f581b497421d\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update folder",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/documents/folders/{{folderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "documents",
+                "folders",
+                "{{folderId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hrToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Policies every employee must read\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Auth: HR admin (`{{hrToken}}`)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/documents/folders/{{folderId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "documents",
+                    "folders",
+                    "{{folderId}}"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{hrToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"description\": \"Policies every employee must read\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"companyId\": \"6b2ca837951d50af9c102da1\",\n    \"name\": \"Policies\",\n    \"description\": \"Policies every employee must read\",\n    \"scope\": \"ORG\",\n    \"employeeId\": null,\n    \"deletedAt\": null,\n    \"createdBy\": \"6b2ca837951d50af9c102dd0\",\n    \"updatedBy\": \"6b2ca837951d50af9c102dd0\",\n    \"createdAt\": \"2026-12-24T05:06:05.278Z\",\n    \"updatedAt\": \"2026-12-24T05:06:05.289Z\",\n    \"id\": \"6b2ca83d2170f581b497421a\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "List folders",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/documents/folders?page=1&pageSize=20&sortBy=name&sortOrder=asc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "documents",
+                "folders"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "name"
+                },
+                {
+                  "key": "sortOrder",
+                  "value": "asc"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{employeeToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Auth: Employee (`{{employeeToken}}`)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/documents/folders?page=1&pageSize=20&sortBy=name&sortOrder=asc",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "documents",
+                    "folders"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "pageSize",
+                      "value": "20"
+                    },
+                    {
+                      "key": "sortBy",
+                      "value": "name"
+                    },
+                    {
+                      "key": "sortOrder",
+                      "value": "asc"
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{employeeToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"companyId\": \"6b2ca837951d50af9c102da1\",\n      \"name\": \"Esha - personal documents\",\n      \"description\": \"\",\n      \"scope\": \"EMPLOYEE\",\n      \"employeeId\": {\n        \"code\": \"ACM003\",\n        \"firstName\": \"Esha\",\n        \"lastName\": \"Kapoor\",\n        \"fullName\": \"Esha Kapoor\",\n        \"id\": \"6b2ca837951d50af9c102dca\"\n      },\n      \"deletedAt\": null,\n      \"createdBy\": \"6b2ca837951d50af9c102dd0\",\n      \"updatedBy\": null,\n      \"createdAt\": \"2026-12-24T05:06:05.284Z\",\n      \"updatedAt\": \"2026-12-24T05:06:05.284Z\",\n      \"id\": \"6b2ca83d2170f581b497421d\",\n      \"fileCount\": 0\n    },\n    {\n      \"companyId\": \"6b2ca837951d50af9c102da1\",\n      \"name\": \"Policies\",\n      \"description\": \"Policies every employee must read\",\n      \"scope\": \"ORG\",\n      \"employeeId\": null,\n      \"deletedAt\": null,\n      \"createdBy\": \"6b2ca837951d50af9c102dd0\",\n      \"updatedBy\": \"6b2ca837951d50af9c102dd0\",\n      \"createdAt\": \"2026-12-24T05:06:05.278Z\",\n      \"updatedAt\": \"2026-12-24T05:06:05.289Z\",\n      \"id\": \"6b2ca83d2170f581b497421a\",\n      \"fileCount\": 0\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"pageSize\": 20,\n    \"total\": 2,\n    \"totalPages\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Add file",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "try { const v = json.data.id; if (v !== undefined && v !== null) pm.collectionVariables.set(\"fileId\", v); } catch (e) { console.warn(\"Could not set fileId\", e); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/documents/files",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "documents",
+                "files"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hrToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"folderId\": \"{{folderId}}\",\n  \"name\": \"Employee handbook.pdf\",\n  \"url\": \"https://files.example.com/acme/handbook.pdf\",\n  \"mimeType\": \"application/pdf\",\n  \"sizeBytes\": 482113\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Auth: HR admin (`{{hrToken}}`)."
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/documents/files",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "documents",
+                    "files"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{hrToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"folderId\": \"{{folderId}}\",\n  \"name\": \"Employee handbook.pdf\",\n  \"url\": \"https://files.example.com/acme/handbook.pdf\",\n  \"mimeType\": \"application/pdf\",\n  \"sizeBytes\": 482113\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"companyId\": \"6b2ca837951d50af9c102da1\",\n    \"folderId\": \"6b2ca83d2170f581b497421a\",\n    \"employeeId\": null,\n    \"name\": \"Employee handbook.pdf\",\n    \"url\": \"https://files.example.com/acme/handbook.pdf\",\n    \"mimeType\": \"application/pdf\",\n    \"sizeBytes\": 482113,\n    \"deletedAt\": null,\n    \"createdBy\": \"6b2ca837951d50af9c102dd0\",\n    \"updatedBy\": null,\n    \"createdAt\": \"2026-12-24T05:06:05.311Z\",\n    \"updatedAt\": \"2026-12-24T05:06:05.311Z\",\n    \"id\": \"6b2ca83d2170f581b4974226\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Add file to my folder",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/documents/files",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "documents",
+                "files"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{employeeToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"folderId\": \"{{employeeFolderId}}\",\n  \"name\": \"PAN card.png\",\n  \"url\": \"https://files.example.com/acme/esha-pan.png\",\n  \"mimeType\": \"image/png\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Auth: Employee (`{{employeeToken}}`)."
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/documents/files",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "documents",
+                    "files"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{employeeToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"folderId\": \"{{employeeFolderId}}\",\n  \"name\": \"PAN card.png\",\n  \"url\": \"https://files.example.com/acme/esha-pan.png\",\n  \"mimeType\": \"image/png\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"companyId\": \"6b2ca837951d50af9c102da1\",\n    \"folderId\": \"6b2ca83d2170f581b497421d\",\n    \"employeeId\": \"6b2ca837951d50af9c102dca\",\n    \"name\": \"PAN card.png\",\n    \"url\": \"https://files.example.com/acme/esha-pan.png\",\n    \"mimeType\": \"image/png\",\n    \"sizeBytes\": null,\n    \"deletedAt\": null,\n    \"createdBy\": \"6b2ca837951d50af9c102dd6\",\n    \"updatedBy\": null,\n    \"createdAt\": \"2026-12-24T05:06:05.319Z\",\n    \"updatedAt\": \"2026-12-24T05:06:05.319Z\",\n    \"id\": \"6b2ca83d2170f581b4974229\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get file",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/documents/files/{{fileId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "documents",
+                "files",
+                "{{fileId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{employeeToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Auth: Employee (`{{employeeToken}}`)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/documents/files/{{fileId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "documents",
+                    "files",
+                    "{{fileId}}"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{employeeToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"companyId\": \"6b2ca837951d50af9c102da1\",\n    \"folderId\": \"6b2ca83d2170f581b497421a\",\n    \"employeeId\": null,\n    \"name\": \"Employee handbook.pdf\",\n    \"url\": \"https://files.example.com/acme/handbook.pdf\",\n    \"mimeType\": \"application/pdf\",\n    \"sizeBytes\": 482113,\n    \"deletedAt\": null,\n    \"createdBy\": \"6b2ca837951d50af9c102dd0\",\n    \"updatedBy\": null,\n    \"createdAt\": \"2026-12-24T05:06:05.311Z\",\n    \"updatedAt\": \"2026-12-24T05:06:05.311Z\",\n    \"id\": \"6b2ca83d2170f581b4974226\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update file",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/documents/files/{{fileId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "documents",
+                "files",
+                "{{fileId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hrToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Employee handbook 2026.pdf\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Auth: HR admin (`{{hrToken}}`)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/documents/files/{{fileId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "documents",
+                    "files",
+                    "{{fileId}}"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{hrToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Employee handbook 2026.pdf\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"companyId\": \"6b2ca837951d50af9c102da1\",\n    \"folderId\": \"6b2ca83d2170f581b497421a\",\n    \"employeeId\": null,\n    \"name\": \"Employee handbook 2026.pdf\",\n    \"url\": \"https://files.example.com/acme/handbook.pdf\",\n    \"mimeType\": \"application/pdf\",\n    \"sizeBytes\": 482113,\n    \"deletedAt\": null,\n    \"createdBy\": \"6b2ca837951d50af9c102dd0\",\n    \"updatedBy\": \"6b2ca837951d50af9c102dd0\",\n    \"createdAt\": \"2026-12-24T05:06:05.311Z\",\n    \"updatedAt\": \"2026-12-24T05:06:05.331Z\",\n    \"id\": \"6b2ca83d2170f581b4974226\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "List files in folder",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/documents/files?folderId={{folderId}}&page=1&pageSize=20&sortBy=name&sortOrder=asc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "documents",
+                "files"
+              ],
+              "query": [
+                {
+                  "key": "folderId",
+                  "value": "{{folderId}}"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "name"
+                },
+                {
+                  "key": "sortOrder",
+                  "value": "asc"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{employeeToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Auth: Employee (`{{employeeToken}}`)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/documents/files?folderId={{folderId}}&page=1&pageSize=20&sortBy=name&sortOrder=asc",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "documents",
+                    "files"
+                  ],
+                  "query": [
+                    {
+                      "key": "folderId",
+                      "value": "{{folderId}}"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "pageSize",
+                      "value": "20"
+                    },
+                    {
+                      "key": "sortBy",
+                      "value": "name"
+                    },
+                    {
+                      "key": "sortOrder",
+                      "value": "asc"
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{employeeToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"companyId\": \"6b2ca837951d50af9c102da1\",\n      \"folderId\": \"6b2ca83d2170f581b497421a\",\n      \"employeeId\": null,\n      \"name\": \"Employee handbook 2026.pdf\",\n      \"url\": \"https://files.example.com/acme/handbook.pdf\",\n      \"mimeType\": \"application/pdf\",\n      \"sizeBytes\": 482113,\n      \"deletedAt\": null,\n      \"createdBy\": \"6b2ca837951d50af9c102dd0\",\n      \"updatedBy\": \"6b2ca837951d50af9c102dd0\",\n      \"createdAt\": \"2026-12-24T05:06:05.311Z\",\n      \"updatedAt\": \"2026-12-24T05:06:05.331Z\",\n      \"id\": \"6b2ca83d2170f581b4974226\"\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"pageSize\": 20,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Move file to trash",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/documents/trash",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "documents",
+                "trash"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hrToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"file\",\n  \"id\": \"{{fileId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Auth: HR admin (`{{hrToken}}`)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/documents/trash",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "documents",
+                    "trash"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{hrToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"file\",\n  \"id\": \"{{fileId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"type\": \"file\",\n    \"id\": \"6b2ca83d2170f581b4974226\",\n    \"deletedAt\": \"2026-12-24T05:06:05.350Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "List trash",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/documents/trash",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "documents",
+                "trash"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hrToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Auth: HR admin (`{{hrToken}}`)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/documents/trash",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "documents",
+                    "trash"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{hrToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"folders\": [],\n    \"files\": [\n      {\n        \"companyId\": \"6b2ca837951d50af9c102da1\",\n        \"folderId\": \"6b2ca83d2170f581b497421a\",\n        \"employeeId\": null,\n        \"name\": \"Employee handbook 2026.pdf\",\n        \"url\": \"https://files.example.com/acme/handbook.pdf\",\n        \"mimeType\": \"application/pdf\",\n        \"sizeBytes\": 482113,\n        \"deletedAt\": \"2026-12-24T05:06:05.350Z\",\n        \"createdBy\": \"6b2ca837951d50af9c102dd0\",\n        \"updatedBy\": \"6b2ca837951d50af9c102dd0\",\n        \"createdAt\": \"2026-12-24T05:06:05.311Z\",\n        \"updatedAt\": \"2026-12-24T05:06:05.350Z\",\n        \"id\": \"6b2ca83d2170f581b4974226\"\n      }\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Restore from trash",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/documents/trash/restore",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "documents",
+                "trash",
+                "restore"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hrToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"file\",\n  \"id\": \"{{fileId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Auth: HR admin (`{{hrToken}}`)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/documents/trash/restore",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "documents",
+                    "trash",
+                    "restore"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{hrToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"file\",\n  \"id\": \"{{fileId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"type\": \"file\",\n    \"id\": \"6b2ca83d2170f581b4974226\",\n    \"restored\": true\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Move folder to trash",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/documents/trash",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "documents",
+                "trash"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hrToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"folder\",\n  \"id\": \"{{folderId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Files in the folder go to the trash with it.\n\nAuth: HR admin (`{{hrToken}}`)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/documents/trash",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "documents",
+                    "trash"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{hrToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"folder\",\n  \"id\": \"{{folderId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"type\": \"folder\",\n    \"id\": \"6b2ca83d2170f581b497421a\",\n    \"deletedAt\": \"2026-12-24T05:06:05.365Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete permanently",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/documents/trash/purge",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "documents",
+                "trash",
+                "purge"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hrToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"folder\",\n  \"id\": \"{{folderId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Auth: HR admin (`{{hrToken}}`)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/documents/trash/purge",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "documents",
+                    "trash",
+                    "purge"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{hrToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"folder\",\n  \"id\": \"{{folderId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"type\": \"folder\",\n    \"id\": \"6b2ca83d2170f581b497421a\",\n    \"deleted\": true\n  }\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000"
+    },
+    {
+      "key": "password",
+      "value": "DemoPass123"
+    },
+    {
+      "key": "resetToken",
+      "value": ""
+    }
+  ]
+}
