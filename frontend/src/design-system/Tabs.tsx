@@ -35,7 +35,6 @@ export function Tabs({ tabs, value, onChange, label }: { tabs: TabItem[]; value:
             type="button"
             id={`${base}-tab-${t.id}`}
             aria-selected={selected}
-            aria-controls={`${base}-panel`}
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(t.id)}
             onKeyDown={(e) => onKey(e, i)}
@@ -48,7 +47,6 @@ export function Tabs({ tabs, value, onChange, label }: { tabs: TabItem[]; value:
           </button>
         );
       })}
-      <span id={`${base}-panel`} hidden />
     </div>
   );
 }

@@ -59,19 +59,16 @@ export default function EmployeeList() {
       <Card>
         <div className="grid gap-3 border-b border-border p-4 sm:grid-cols-[1fr_auto_auto]">
           <Field label="Search employees" hideLabel>
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-muted" aria-hidden="true" />
-              <Input
-                type="search"
-                placeholder="Search by name, code or email"
-                className="pl-9"
-                value={list.filters.search}
-                onChange={(e) => {
-                  list.setFilter("search", e.target.value);
-                  setParams(e.target.value ? { search: e.target.value } : {}, { replace: true });
-                }}
-              />
-            </div>
+            <Input
+              type="search"
+              placeholder="Search by name, code or email"
+              leading={<Search className="h-4 w-4" />}
+              value={list.filters.search}
+              onChange={(e) => {
+                list.setFilter("search", e.target.value);
+                setParams(e.target.value ? { search: e.target.value } : {}, { replace: true });
+              }}
+            />
           </Field>
           <Field label="Department" hideLabel>
             <Select

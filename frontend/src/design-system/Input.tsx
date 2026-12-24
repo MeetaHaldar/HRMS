@@ -53,8 +53,28 @@ export function Field({ label, children, hint, error, required, className, hideL
   );
 }
 
-export function Input({ className, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
-  return <input className={cn(controlClass, "h-10", className)} {...rest} />;
+interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
+  /** Decorative icon inside the left edge (hidden from assistive tech). */
+  leading?: ReactNode;
+  /** Interactive control inside the right edge, e.g. a show-password button. */
+  trailing?: ReactNode;
+}
+
+/** The <input> stays the element that receives id/aria props from <Field>, even with adornments. */
+export function Input({ className, leading, trailing, ...rest }: InputProps) {
+  const input = <input className={cn(controlClass, "h-10", !!leading && "pl-9", !!trailing && "pr-11", className)} {...rest} />;
+  if (!leading && !trailing) return input;
+  return (
+    <span className="relative block">
+      {leading && (
+        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-fg-muted" aria-hidden="true">
+          {leading}
+        </span>
+      )}
+      {input}
+      {trailing && <span className="absolute right-1 top-1/2 -translate-y-1/2">{trailing}</span>}
+    </span>
+  );
 }
 
 export function Textarea({ className, rows = 3, ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
