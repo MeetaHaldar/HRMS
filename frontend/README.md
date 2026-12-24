@@ -1,21 +1,25 @@
-# React + Vite
+# HRMS frontend
 
-Calender color code:
+React 19 + Vite + TypeScript + Tailwind. See the root `README.md` for setup.
 
-bg-[#A7F3D0] -Present
-bg-[#FF6051]- Absent
-bg-[#BFDBFE] -Holiday
-bg-[#FFD85F]-Late
+## Structure
 
+```
+src/
+  design-system/  tokens.css (color/spacing/type tokens, light + dark) and components:
+                  Button, Input/Field/Textarea/Checkbox, Select, Table, Modal/ConfirmDialog,
+                  Card/StatCard/PageHeader, Badge/StatusBadge, Toast, Sidebar, Topbar,
+                  EmptyState/ErrorState, Skeleton/Spinner, Tabs, Pagination, Avatar
+  layout/         AppShell (collapsible sidebar, top bar with search + profile menu), nav per role
+  lib/            api.ts (single typed client), auth.tsx, theme.tsx, hooks, useList, format
+  pages/          auth, dashboard, employees, Departments, attendance, leave (+ Approvals),
+                  Holidays, payroll (Payroll, SalarySetup, MyPayslips, PayslipView), Documents,
+                  Profile, settings, platform (Companies, Plans)
+```
 
+## Conventions
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
-
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript and enable type-aware lint rules. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- Every form control is wrapped in `<Field label=…>`, which wires the label, hint and error (`aria-describedby`, `aria-invalid`).
+- Tables render as stacked cards below 640px, so nothing scrolls sideways on phones.
+- Status is always shown as text (`StatusBadge`), never by color alone.
+- Old URLs (`/companyAdmin/*`, `/employee/*`, `/SignIn`, …) redirect to their new pages.

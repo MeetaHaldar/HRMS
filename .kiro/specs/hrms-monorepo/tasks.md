@@ -51,3 +51,16 @@ Each task ends with one conventional commit. Run in order.
 - [ ] R2. Backend modules: subscriptions, documents, wfh, regularization, shifts, salary (components/templates/pay schedule/tax), company-settings, each with tests including tenant isolation.
 - [ ] R3. Frontend: redesign all remaining pages (super admin, company admin, employee/manager) on the design system, migrate every axios call to `lib/api.ts`, remove legacy API config.
 - [ ] R4. Milestone reports after Phase 1 and Phase 2.
+
+## Status (final)
+
+- [x] Phase 1: baseline commit, `git mv` into `frontend/`, root README and .gitignore, install, build and dev-server checks.
+- [x] Phase 2: backend with 17 route modules (auth, users, companies, subscriptions, departments/designations, employees, holidays, settings, attendance, leave, wfh, regularization, salary, payroll, documents, dashboard). 59 integration tests pass, the OpenAPI spec is served, and the Docker image builds and runs healthy under compose.
+- [x] Phase 3: design system, typed `lib/api.ts`, app shell, and every page redesigned on the new API. Legacy UI and its dependencies removed.
+- [x] Phase 4: accessibility checks (field-label audit, contrast script, keyboard patterns), docs, 95-check end-to-end smoke test.
+
+Deviations from the original plan:
+- Prisma/PostgreSQL was replaced by Mongoose/MongoDB at the user's request. `seed/` replaces `prisma/`.
+- File uploads are out of scope: documents store metadata and a URL (Q6).
+- The legacy public landing page (`Home.jsx`) and its contact form were dropped. The new backend has no contact endpoint, and `/` now redirects to the app.
+- ESLint checks only JS config/scripts. TypeScript is checked by `tsc`, because adding typescript-eslint is a new dependency that needs approval.
