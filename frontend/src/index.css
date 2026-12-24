@@ -1,45 +1,48 @@
+@import "./design-system/tokens.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-@keyframes slide-in {
-  from {
-    transform: translateX(-100%);
+
+@layer base {
+  html {
+    @apply bg-bg text-fg antialiased;
+    font-family: theme("fontFamily.sans");
   }
-  to {
-    transform: translateX(0);
+  body {
+    @apply min-h-screen;
+  }
+  /* Visible focus for keyboard users on every interactive element. */
+  :focus-visible {
+    outline: 2px solid rgb(var(--c-ring));
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
-.animate-slide-in {
-  animation: slide-in 0.5s forwards;
+@layer components {
+  .focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface;
+  }
 }
+
 @media print {
   body * {
     visibility: hidden;
   }
-
-  #printArea, #printArea * {
+  #print-area,
+  #print-area * {
     visibility: visible;
   }
-
-  #printArea {
+  #print-area {
     position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    padding: 0;
-    margin: 0;
-  }
-
-  html, body {
-    margin: 0 !important;
-    padding: 0 !important;
-    -webkit-print-color-adjust: exact;
-  }
-
-  .print\\:hidden {
-    display: none !important;
+    inset: 0;
   }
 }
-
-

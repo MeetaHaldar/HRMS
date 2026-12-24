@@ -1,0 +1,62 @@
+/*
+ * Design tokens. Colors are RGB triplets so Tailwind can apply opacity
+ * (see tailwind.config.js). Every text/background pair used by components is
+ * checked for WCAG AA by `npm run check:contrast`.
+ */
+:root {
+  color-scheme: light;
+  --c-bg: 248 250 252;
+  --c-surface: 255 255 255;
+  --c-surface-2: 241 245 249;
+  --c-border: 226 232 240;
+  --c-border-strong: 100 116 139;
+  --c-fg: 15 23 42;
+  --c-fg-muted: 71 85 105;
+  --c-primary: 79 70 229;
+  --c-primary-hover: 67 56 202;
+  --c-primary-fg: 255 255 255;
+  --c-primary-soft: 238 242 255;
+  --c-danger: 200 30 30;
+  --c-danger-fg: 255 255 255;
+  --c-danger-soft: 254 242 242;
+  --c-success: 21 128 61;
+  --c-success-soft: 240 253 244;
+  --c-warning: 161 72 6;
+  --c-warning-soft: 255 251 235;
+  --c-info: 3 105 161;
+  --c-info-soft: 240 249 255;
+  --c-ring: 79 70 229;
+
+  /* Spacing follows Tailwind's 4px scale; layout sizes live in tailwind.config.js. */
+  --radius: 0.5rem;
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.06), 0 1px 3px rgb(15 23 42 / 0.08);
+  --shadow-pop: 0 10px 30px rgb(15 23 42 / 0.18);
+}
+
+.dark {
+  color-scheme: dark;
+  --c-bg: 2 6 23;
+  --c-surface: 15 23 42;
+  --c-surface-2: 30 41 59;
+  --c-border: 51 65 85;
+  --c-border-strong: 100 116 139;
+  --c-fg: 241 245 249;
+  --c-fg-muted: 148 163 184;
+  --c-primary: 129 140 248;
+  --c-primary-hover: 165 180 252;
+  --c-primary-fg: 2 6 23;
+  --c-primary-soft: 30 27 75;
+  --c-danger: 248 113 113;
+  --c-danger-fg: 2 6 23;
+  --c-danger-soft: 69 10 10;
+  --c-success: 74 222 128;
+  --c-success-soft: 5 46 22;
+  --c-warning: 251 191 36;
+  --c-warning-soft: 66 32 6;
+  --c-info: 56 189 248;
+  --c-info-soft: 8 47 73;
+  --c-ring: 165 180 252;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-pop: 0 10px 30px rgb(0 0 0 / 0.5);
+}
