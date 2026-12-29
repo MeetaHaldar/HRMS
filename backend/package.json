@@ -14,7 +14,8 @@
     "seed": "npm run build && node --env-file=.env dist/seed/seed.js",
     "typecheck": "tsc --noEmit",
     "test": "jest --runInBand",
-    "postman": "npm run build && node --env-file=.env scripts/postman/generate.js"
+    "postman": "npm run build && node --env-file=.env scripts/postman/generate.js",
+    "seed:reset": "npm run build && node --env-file=.env dist/seed/seed.js --reset"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

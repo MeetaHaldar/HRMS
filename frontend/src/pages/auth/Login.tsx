@@ -5,6 +5,7 @@ import { Button, Field, Input } from "../../design-system";
 import { useAuth } from "../../lib/auth";
 import { errorMessage } from "../../lib/hooks";
 import { AuthLayout, FormAlert } from "./AuthLayout";
+import { DemoLogin } from "./DemoLogin";
 
 export default function Login() {
   const { login } = useAuth();
@@ -17,17 +18,21 @@ export default function Login() {
   const [formError, setFormError] = useState("");
   const [pending, setPending] = useState(false);
 
-  const submit = async (e: FormEvent) => {
+  const submit = (e: FormEvent) => {
     e.preventDefault();
+    return signIn(email, password);
+  };
+
+  const signIn = async (emailValue: string, passwordValue: string) => {
     const next: typeof errors = {};
-    if (!/^\S+@\S+\.\S+$/.test(email)) next.email = "Enter a valid email address";
-    if (!password) next.password = "Enter your password";
+    if (!/^\S+@\S+\.\S+$/.test(emailValue)) next.email = "Enter a valid email address";
+    if (!passwordValue) next.password = "Enter your password";
     setErrors(next);
     setFormError("");
     if (Object.keys(next).length) return;
     setPending(true);
     try {
-      await login(email.trim(), password);
+      await login(emailValue.trim(), passwordValue);
       const from = (location.state as { from?: string } | null)?.from;
       navigate(from && from.startsWith("/app") ? from : "/app/dashboard", { replace: true });
     } catch (err) {
@@ -72,6 +77,14 @@ export default function Login() {
           Sign in
         </Button>
       </form>
+      <DemoLogin
+        disabled={pending}
+        onPick={(demoEmail, demoPassword) => {
+          setEmail(demoEmail);
+          setPassword(demoPassword);
+          void signIn(demoEmail, demoPassword);
+        }}
+      />
     </AuthLayout>
   );
 }
